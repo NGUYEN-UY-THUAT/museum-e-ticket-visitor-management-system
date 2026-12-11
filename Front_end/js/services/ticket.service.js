@@ -9,7 +9,10 @@ window.TicketService = {
     return list[0] || null;
   },
   /** Đặt vé: tính tổng tiền, sinh mã vé dùng cho QR */
-  async book({ customer_name, email, phone, ticket_type_id, quantity, visit_date, paid = true }) {
+  async book({ customer_name, email, phone, ticket_type_id, quantity, visit_date, paid = true, museum_id, time_slot, payment_method }) {
+    // Backend tự tính tiền, sinh mã vé và kiểm tra sức chứa khung giờ
+    if (!API_CONFIG.USE_MOCK)
+      return ApiService.post(API_CONFIG.ENDPOINTS.TICKETS, { customer_name, email, phone, ticket_type_id: Number(ticket_type_id), quantity: Number(quantity), visit_date, museum_id, time_slot, payment_method, status: paid ? "paid" : "pending" });
     const types = await this.types();
     const type = types.find((t) => String(t.id) === String(ticket_type_id));
     if (!type) throw new Error("Loại vé không hợp lệ");
