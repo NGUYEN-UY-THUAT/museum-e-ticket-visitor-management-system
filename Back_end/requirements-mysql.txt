@@ -1,0 +1,3 @@
+# Cài thêm khi bắt đầu làm phần cơ sở dữ liệu MySQL
+-r requirements.txt
+mysqlclient>=2.2

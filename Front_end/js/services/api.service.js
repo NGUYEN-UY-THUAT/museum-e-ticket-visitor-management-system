@@ -168,7 +168,9 @@
   async function httpRequest(method, path, body) {
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), API_CONFIG.TIMEOUT);
-    const token = localStorage.getItem(APP_CONFIG.TOKEN_KEY);
+    // Token cán bộ (trang quản trị) hoặc token khách tham quan (đăng nhập ở trang khách)
+    const staffToken = localStorage.getItem(APP_CONFIG.TOKEN_KEY);
+    const token = staffToken || localStorage.getItem(APP_CONFIG.CUSTOMER_TOKEN_KEY);
     try {
       const res = await fetch(API_CONFIG.BASE_URL + path, {
         method,
@@ -178,8 +180,9 @@
       });
       const json = await res.json().catch(() => ({}));
       if (res.status === 401) {
-        AuthService.logout();
-        throw new Error("Phiên đăng nhập đã hết hạn");
+        if (staffToken && window.AuthService) AuthService.logout();
+        else if (token && window.CustomerService) CustomerService.logout("ACCOUNT_LOGIN");
+        throw new Error(json.message || "Phiên đăng nhập đã hết hạn");
       }
       if (!res.ok) throw new Error(json.message || "Lỗi máy chủ (" + res.status + ")");
       return json.data ?? json;
