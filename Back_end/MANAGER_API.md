@@ -23,3 +23,29 @@ Existing availability is based on the fixed TIME_SLOTS in settings.
 
 Tests: cd Back_end; pip install -r requirements.txt; python manage.py test apps.core.test_manager_catalog
 Then python manage.py test. Runtime tests were not executed in the authoring environment.
+
+
+## Feature 2: event management
+
+- GET /api/manager/events?museum_id=&status=&keyword=
+- POST /api/manager/events
+- GET/PUT/PATCH/DELETE /api/manager/events/<id>
+- GET /api/manager/event-registrations?event_id=&checked_in=&keyword=
+
+All require the same manager token as Feature 1. Existing visitor endpoints remain
+available. Event fields: museum_id (defaults to 1 on creation to match the current
+admin form), title, description, location, start_time, end_time, capacity.
+Status is computed from the schedule except cancellation (PATCH status=cancelled).
+The server manages registered, never trusts a client count, and refuses a capacity
+below existing registrations. Events with registrations cannot be deleted,
+rescheduled or moved to another museum; cancel instead to preserve history.
+Cancelled events cannot be reopened. Cancellation blocks new registrations; it
+does not send cancellation emails, refund money or delete registrations.
+Event check-in belongs to staff workflows and is not implemented here.
+Datetime inputs accept ISO 8601, interpreting naive values in the configured
+timezone. Stored values use local ISO datetime strings for the existing frontend.
+Registration list contains personal data and requires manager authentication.
+
+Tests: python manage.py test apps.events.test_manager_events apps.events.tests
+Runtime tests have not been executed by the author. Frontend manager service calls,
+staff authentication and MySQL persistence remain integration tasks.
