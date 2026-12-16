@@ -7,8 +7,8 @@ from apps.tickets.views import with_qr
 
 from . import services
 from .authentication import IsStaff, StaffJWTAuthentication
-from .serializers import (CounterCancelSerializer, CounterChangeSerializer, GroupCheckinSerializer, LoginSerializer,
-                          NoteSerializer, ScanSerializer)
+from .serializers import (CounterCancelSerializer, CounterChangeSerializer, CounterSaleSerializer, GroupCheckinSerializer,
+                          GroupUpdateSerializer, LoginSerializer, NoteSerializer, ScanSerializer)
 
 
 def valid(serializer_class, request):
@@ -77,10 +77,14 @@ def groups(request):
     return Response(services.list_groups(p.get("status", ""), p.get("date", ""), p.get("keyword", "")))
 
 
-@staff_api(["GET"])
+@staff_api(["GET", "PUT", "PATCH"])
 def group_detail(request, pk):
-    """GET /api/staff/groups/<id>"""
-    return Response(services.get_group(pk))
+    """GET /api/staff/groups/<id>; PUT/PATCH — sửa thông tin đoàn"""
+    if request.method == "GET":
+        return Response(services.get_group(pk))
+    s = GroupUpdateSerializer(data=request.data, partial=True)
+    s.is_valid(raise_exception=True)
+    return Response(services.update_group(pk, s.validated_data))
 
 
 @staff_api(["POST"])
@@ -102,6 +106,17 @@ def group_checkin(request, pk):
 
 
 # ---------------------------------------------------------------- Tại quầy
+@staff_api(["GET", "POST"])
+def staff_tickets(request):
+    """GET  /api/staff/tickets?status=&date=&keyword= — danh sách vé
+    POST /api/staff/tickets — bán vé tại quầy (thu tiền ngay)"""
+    if request.method == "GET":
+        p = request.query_params
+        return Response([with_qr(request, t) for t in services.list_tickets(p.get("status", ""), p.get("date", ""), p.get("keyword", ""))])
+    t = services.counter_sell(valid(CounterSaleSerializer, request), me_of(request))
+    return Response(with_qr(request, t), status=status.HTTP_201_CREATED)
+
+
 @staff_api(["POST"])
 def ticket_pay(request, code):
     """POST /api/staff/tickets/<mã vé>/pay — thu tiền tại quầy"""

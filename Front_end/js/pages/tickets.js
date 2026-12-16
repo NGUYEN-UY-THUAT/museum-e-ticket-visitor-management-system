@@ -102,11 +102,10 @@
       if (!Validation.showFieldErrors(form, errors)) return;
       await Helpers.withBusy(e.currentTarget, async () => {
         try {
-          const t = await TicketService.book(d);
-          if (d.time_slot) await TicketService.update(t.id, { time_slot: d.time_slot, sold_by: AuthService.user()?.username, channel: "counter" });
+          const t = await TicketService.sell(d);
           Notify.success("Đã phát hành vé " + t.code);
           await load();
-          showTicket({ ...t, time_slot: d.time_slot });
+          showTicket(t);
         } catch (err) {
           Notify.error(err.message);
         }
@@ -120,12 +119,12 @@
     const t = tickets.find((x) => String(x.id) === (b.dataset.qr || b.dataset.pay || b.dataset.cancel));
     if (b.dataset.qr) showTicket(t);
     if (b.dataset.pay) {
-      await TicketService.markPaid(t.id);
+      await TicketService.markPaid(t);
       Notify.success("Đã thu tiền vé " + t.code);
       load();
     }
     if (b.dataset.cancel && (await Modal.confirm(`Hủy vé ${t.code}? Nếu khách đã thanh toán, hãy xử lý hoàn tiền ở trang Đơn hàng & Hoàn tiền.`, "Hủy vé"))) {
-      await TicketService.cancel(t.id);
+      await TicketService.cancel(t);
       Notify.info("Đã hủy vé " + t.code);
       load();
     }

@@ -12,10 +12,11 @@ import re
 from django.conf import settings
 from django.contrib.auth.hashers import check_password
 
+from apps.core import emails
 from apps.core.exceptions import BusinessError, NotFound
 from apps.core.store import Repository
 from apps.core.utils import hours_until_open, now_iso, parse_date, refund_rate, today
-from apps.museums.services import get_museum
+from apps.museums.services import get_museum, is_open_on
 from apps.tickets import services as ticket_services
 
 from .authentication import is_usable, issue_token
@@ -129,6 +130,12 @@ def checkin_summary(day=None):
 
 
 # ---------------------------------------------------------------- Đoàn khách
+def notify(to, subject, body):
+    """Email báo khách / trưởng đoàn (chưa cấu hình SMTP thì in ra terminal). Không có email thì bỏ qua."""
+    if to:
+        emails.send(to, subject, body)
+
+
 def get_group(pk):
     g = groups.get(pk)
     if not g:
@@ -168,8 +175,12 @@ def approve_group(pk, staff, note=""):
         remaining = capacity - ticket_services.booked_count(museum["id"], day, slot) - others
         if g["size"] > remaining:
             raise BusinessError(f"Khung giờ {slot} chỉ còn {max(0, remaining)} chỗ, không đủ cho đoàn {g['size']} khách")
-    return groups.update(g["id"], {"status": "approved", "approved_by": staff["id"], "processed_at": now_iso(),
-                                   "staff_note": note or ""})
+    g = groups.update(g["id"], {"status": "approved", "approved_by": staff["id"], "processed_at": now_iso(),
+                                "staff_note": note or ""})
+    notify(g["email"], f"Đã duyệt lịch tham quan của đoàn {g['group_name']}",
+           f"Xin chào {g['leader_name']},\n\nBảo tàng đã duyệt lịch tham quan cho đoàn \"{g['group_name']}\" ({g['size']} khách) "
+           f"ngày {g['visit_date']} {g.get('time_slot') or ''}.\n{note or ''}\n")
+    return g
 
 
 def reject_group(pk, staff, reason):
@@ -178,8 +189,12 @@ def reject_group(pk, staff, reason):
         raise BusinessError("Chỉ từ chối được đoàn đang chờ duyệt")
     if not str(reason or "").strip():
         raise BusinessError("Vui lòng nhập lý do từ chối")
-    return groups.update(g["id"], {"status": "rejected", "approved_by": staff["id"], "processed_at": now_iso(),
-                                   "staff_note": reason.strip()})
+    g = groups.update(g["id"], {"status": "rejected", "approved_by": staff["id"], "processed_at": now_iso(),
+                                "staff_note": reason.strip()})
+    notify(g["email"], f"Chưa thể nhận đoàn {g['group_name']}",
+           f"Xin chào {g['leader_name']},\n\nRất tiếc bảo tàng chưa thể nhận đoàn \"{g['group_name']}\" ngày {g['visit_date']}.\n"
+           f"Lý do: {g['staff_note']}\nVui lòng liên hệ hotline hoặc đăng ký ngày khác.\n")
+    return g
 
 
 def checkin_group(pk, staff, gate=""):
@@ -194,14 +209,56 @@ def checkin_group(pk, staff, gate=""):
     return groups.update(g["id"], {"status": "visited", "visited_at": now_iso()})
 
 
-# ---------------------------------------------------------------- Tại quầy: thu tiền, đổi giờ, hủy vé
+def update_group(pk, data):
+    """Sửa thông tin đoàn chưa tham quan / chưa bị từ chối. Đổi ngày tham quan phải đúng ngày mở cửa."""
+    g = get_group(pk)
+    if g["status"] not in ("pending", "approved"):
+        raise BusinessError("Chỉ sửa được đoàn đang chờ duyệt hoặc đã duyệt")
+    changes = {k: v for k, v in data.items() if k in ("group_name", "leader_name", "phone", "email", "size", "visit_date",
+                                                      "time_slot", "guide_required", "note")}
+    if "visit_date" in changes:
+        day = changes["visit_date"]
+        if day.isoformat() != g["visit_date"]:
+            if day < today():
+                raise BusinessError("Ngày tham quan không được ở quá khứ")
+            if not is_open_on(get_museum(g["museum_id"]), day):
+                raise BusinessError("Bảo tàng không mở cửa vào ngày đã chọn")
+        changes["visit_date"] = day.isoformat()
+    if "guide_required" in changes:
+        changes["guide_required"] = int(changes["guide_required"])
+    if "time_slot" in changes:
+        changes["time_slot"] = changes["time_slot"] or None
+    return groups.update(g["id"], changes)
+
+
+# ---------------------------------------------------------------- Tại quầy: bán vé, thu tiền, đổi giờ, hủy vé
+def list_tickets(status="", day="", keyword=""):
+    """Danh sách vé cho trang quản trị (mới nhất trước), lọc theo trạng thái / ngày tham quan / từ khóa."""
+    rows = tickets.all()
+    if status:
+        rows = [t for t in rows if t["status"] == status]
+    if day:
+        rows = [t for t in rows if t["visit_date"] == parse_date(day).isoformat()]
+    if keyword:
+        k = keyword.strip().lower()
+        rows = [t for t in rows if any(k in str(t.get(f) or "").lower() for f in ("code", "customer_name", "email", "phone"))]
+    return [ticket_services.present(t) for t in sorted(rows, key=lambda t: -t["id"])]
+
+
+def counter_sell(data, staff):
+    """Bán vé tại quầy: kiểm tra chỗ như đặt online, khách trả tiền ngay -> vé "paid", payment_method "counter"."""
+    t = ticket_services.book({**data, "payment_method": "counter", "status": ""})
+    return counter_pay(t["code"], staff)
+
+
 def counter_pay(code, staff):
-    """Khách đặt online chọn "thanh toán tại quầy": cán bộ thu tiền -> vé "paid"."""
+    """Khách đặt online chọn "thanh toán tại quầy" (hoặc vừa mua tại quầy): cán bộ thu tiền -> vé "paid"."""
     t = ticket_services.refresh_status(ticket_services.get_by_code(code))
     if t["status"] != "pending":
         raise BusinessError("Vé không ở trạng thái chờ thanh toán")
     t = tickets.update(t["id"], {"status": "paid", "payment_method": "counter", "paid_at": now_iso()})
-    ticket_services.send_ticket_email(t)
+    if t.get("email"):
+        ticket_services.send_ticket_email(t)
     return ticket_services.present(t)
 
 
@@ -301,6 +358,11 @@ def approve_request(pk, staff, note=""):
             t = tickets.update(t["id"], {"status": "cancelled"})
             done.update({"refund_rate": rate, "refund_amount": amount})
         r = ticket_requests.update(r["id"], done)
+    if r["type"] == "change":
+        text = f"Vé {t['code']} đã được đổi sang ngày {t['visit_date']} {t.get('time_slot') or ''}."
+    else:
+        text = f"Vé {t['code']} đã được hủy. Số tiền hoàn: {int(r.get('refund_amount') or 0):,} đ."
+    notify(t["email"], f"Yêu cầu của vé {t['code']} đã được duyệt", f"Xin chào {t['customer_name']},\n\n{text}\n")
     return {"ticket": ticket_services.present(t), "request": r}
 
 
@@ -308,5 +370,10 @@ def reject_request(pk, staff, reason):
     r = _get_pending_request(pk)
     if not str(reason or "").strip():
         raise BusinessError("Vui lòng nhập lý do từ chối")
-    return ticket_requests.update(r["id"], {"status": "rejected", "processed_by": staff["id"], "processed_at": now_iso(),
-                                            "staff_note": reason.strip()})
+    r = ticket_requests.update(r["id"], {"status": "rejected", "processed_by": staff["id"], "processed_at": now_iso(),
+                                         "staff_note": reason.strip()})
+    t = ticket_services.get_by_id(r["ticket_id"])
+    notify(t["email"], f"Yêu cầu của vé {t['code']} chưa được chấp nhận",
+           f"Xin chào {t['customer_name']},\n\nYêu cầu {'đổi ngày / khung giờ' if r['type'] == 'change' else 'hủy vé'} của vé {t['code']} "
+           f"chưa được chấp nhận.\nLý do: {r['staff_note']}\nVé của bạn vẫn giữ nguyên.\n")
+    return r

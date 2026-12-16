@@ -12,6 +12,7 @@ urlpatterns = [
     path("staff/groups/<int:pk>/approve", views.group_approve),
     path("staff/groups/<int:pk>/reject", views.group_reject),
     path("staff/groups/<int:pk>/checkin", views.group_checkin),
+    path("staff/tickets", views.staff_tickets),
     path("staff/tickets/<str:code>/pay", views.ticket_pay),
     path("staff/tickets/<str:code>/change", views.ticket_change),
     path("staff/tickets/<str:code>/cancel", views.ticket_cancel),

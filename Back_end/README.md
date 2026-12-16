@@ -23,7 +23,7 @@ python manage.py runserver
 ```
 
 Mở http://127.0.0.1:8000/api/health thấy `{"status": "ok"}` là chạy được.
-Chạy kiểm thử tự động: `python manage.py test` (65 test; với `DATA_BACKEND=memory` không cần CSDL).
+Chạy kiểm thử tự động: `python manage.py test` (70 test; với `DATA_BACKEND=memory` không cần CSDL).
 
 ## Chạy với MySQL bằng XAMPP (Windows)
 
@@ -184,6 +184,9 @@ Token mang claim `staff_id` và `role` nên API phía quản lý dùng chung đ�
 | POST | `/staff/groups/<id>/approve` `{note}` | Duyệt đoàn: ngày chưa qua, khung giờ không khóa và còn đủ chỗ |
 | POST | `/staff/groups/<id>/reject` `{reason}` | Từ chối (bắt buộc lý do) |
 | POST | `/staff/groups/<id>/checkin` `{gate}` | Đoàn đã duyệt vào cổng đúng ngày → "Đã tham quan" |
+| GET | `/staff/tickets?status=&date=&keyword=` | Danh sách vé cho trang quản trị (mới nhất trước) |
+| POST | `/staff/tickets` | Bán vé tại quầy: kiểm tra chỗ như đặt online, thu tiền ngay (email không bắt buộc) |
+| PUT | `/staff/groups/<id>` | Sửa thông tin đoàn chờ duyệt / đã duyệt |
 | POST | `/staff/tickets/<mã>/pay` | Thu tiền tại quầy: vé chờ thanh toán → đã thanh toán |
 | POST | `/staff/tickets/<mã>/change` `{new_visit_date, new_time_slot, note}` | Đổi ngày / khung giờ tại quầy (đúng quy định 24 giờ, còn chỗ) |
 | POST | `/staff/tickets/<mã>/cancel` `{reason, refund_method}` | Hủy vé tại quầy, tiền hoàn theo quy định (`refund_method`: cash / original / bank) |
@@ -191,6 +194,8 @@ Token mang claim `staff_id` và `role` nên API phía quản lý dùng chung đ�
 | POST | `/staff/ticket-requests/<id>/approve` `{note}` | Duyệt: đổi giờ thì kiểm tra lại chỗ trống rồi cập nhật vé; hủy thì vé "Đã hủy" + số tiền hoàn |
 | POST | `/staff/ticket-requests/<id>/reject` `{reason}` | Từ chối (bắt buộc lý do), vé giữ nguyên |
 
+Duyệt / từ chối đoàn và yêu cầu đổi / hủy vé đều gửi email cho khách (chưa cấu hình SMTP thì in ra terminal).
+Trang quản trị (`checkin`, `tickets`, `orders`, `visitors`, `dashboard`) tự gọi các API này khi `USE_MOCK: false` và cán bộ đã đăng nhập.
 Đổi / hủy tại quầy vẫn lưu một dòng `ticket_requests` (đã duyệt, `processed_by` = cán bộ) để tra soát và thống kê hoàn tiền.
 
 Lỗi luôn trả về `{"message": "Câu thông báo tiếng Việt", "errors": {...}}` với mã 400 / 401 / 404.
@@ -207,5 +212,4 @@ Lỗi luôn trả về `{"message": "Câu thông báo tiếng Việt", "errors":
 ## Chưa làm (giai đoạn sau)
 
 - **Phía quản lý**: quản lý sự kiện, thống kê (phần cán bộ cổng / quầy đã có ở `apps/staff`).
-- Nối các trang quản trị (`checkin.js`, `visitors.js`, `orders.js`) vào API `/staff/...` khi tắt `USE_MOCK`.
 - Cổng thanh toán thật (VNPay / MoMo) thay cho `/tickets/<mã>/pay` giả lập.

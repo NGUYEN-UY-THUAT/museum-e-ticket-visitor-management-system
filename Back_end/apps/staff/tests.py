@@ -232,3 +232,52 @@ class TicketRequestReviewTests(StaffApiTestCase):
         r = self.post("/api/staff/ticket-requests/1/reject", {"reason": "Thông tin tài khoản không khớp"})
         self.assertEqual((r.data["status"], r.data["staff_note"]), ("rejected", "Thông tin tài khoản không khớp"))
         self.assertEqual(Repository("tickets").get(6)["status"], "paid")
+
+
+class StaffListAndEditTests(StaffApiTestCase):
+    def setUp(self):
+        super().setUp()
+        self.login()
+
+    def test_list_tickets(self):
+        rows = self.client.get("/api/staff/tickets").data
+        self.assertEqual(len(rows), 9)
+        self.assertEqual(rows[0]["id"], 9)
+        self.assertIn("qr_url", rows[0])
+        self.assertEqual(len(self.client.get("/api/staff/tickets", {"status": "pending"}).data), 2)
+        self.assertEqual([t["code"] for t in self.client.get("/api/staff/tickets", {"keyword": "binh@"}).data], ["TK8B2Y0RW3"])
+        self.assertEqual(len(self.client.get("/api/staff/tickets", {"date": today().isoformat()}).data), 2)
+
+    def test_counter_sale_without_email(self):
+        r = self.post("/api/staff/tickets", {"customer_name": "Khách lẻ", "phone": "0905 000 111", "ticket_type_id": 1,
+                                             "quantity": 3, "visit_date": self.next_open_day().isoformat(), "time_slot": "10:00 - 12:00"})
+        self.assertEqual(r.status_code, 201, r.data)
+        self.assertEqual((r.data["status"], r.data["payment_method"], r.data["total"], r.data["email"]), ("paid", "counter", 150000, ""))
+
+    def test_counter_sale_checks_capacity(self):
+        day = self.next_open_day(3)
+        Repository("time_slots").create({"museum_id": 1, "date": day.isoformat(), "slot": "08:00 - 10:00", "capacity": 2, "locked": 0})
+        r = self.post("/api/staff/tickets", {"customer_name": "Khách lẻ", "phone": "0905000111", "ticket_type_id": 1,
+                                             "quantity": 3, "visit_date": day.isoformat(), "time_slot": "08:00 - 10:00"})
+        self.assertIn("chỉ còn 2 chỗ", r.json()["message"])
+
+    def test_edit_group(self):
+        r = self.client.put("/api/staff/groups/2", {"size": 30, "note": "Thêm 5 khách", "guide_required": 0}, format="json")
+        self.assertEqual(r.status_code, 200, r.data)
+        self.assertEqual((r.data["size"], r.data["note"], r.data["guide_required"]), (30, "Thêm 5 khách", 0))
+        r = self.client.put("/api/staff/groups/2", {"size": 5}, format="json")
+        self.assertEqual(r.status_code, 400)
+        r = self.client.put("/api/staff/groups/2", {"visit_date": (today() - timedelta(days=1)).isoformat()}, format="json")
+        self.assertIn("quá khứ", r.json()["message"])
+
+
+class StaffEmailTests(StaffApiTestCase):
+    def test_group_and_request_emails(self):
+        from django.core import mail
+
+        self.login()
+        self.post("/api/staff/groups/2/reject", {"reason": "Khung giờ đã kín"})
+        self.post("/api/staff/ticket-requests/1/approve")
+        self.assertEqual([m.to for m in mail.outbox], [["tuan@sgt.vn"], ["thuha.doan@gmail.com"]])
+        self.assertIn("Khung giờ đã kín", mail.outbox[0].body)
+        self.assertIn("200,000 đ", mail.outbox[1].body)

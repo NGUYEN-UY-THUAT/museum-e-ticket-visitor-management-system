@@ -2,6 +2,9 @@
 from django.conf import settings
 from rest_framework import serializers
 
+from apps.groups.serializers import GroupSerializer
+from apps.tickets.serializers import BookingSerializer
+
 RULES = settings.MUSEUM
 
 
@@ -57,3 +60,15 @@ class CounterCancelSerializer(serializers.Serializer):
     reason = serializers.CharField(required=False, allow_blank=True, max_length=1000, default="")
     refund_method = serializers.ChoiceField(choices=["cash", "original", "bank"], required=False, default="cash",
                                             error_messages={"invalid_choice": "Hình thức hoàn tiền không hợp lệ"})
+
+
+class CounterSaleSerializer(BookingSerializer):
+    """POST /api/staff/tickets — bán vé tại quầy: khách trả tiền ngay, email không bắt buộc."""
+
+    email = serializers.EmailField(required=False, allow_blank=True, default="", error_messages={"invalid": "Email không hợp lệ"})
+
+
+class GroupUpdateSerializer(GroupSerializer):
+    """PUT /api/staff/groups/<id> — cán bộ sửa thông tin đoàn (gửi trường nào sửa trường đó)."""
+
+    email = serializers.EmailField(required=False, allow_blank=True, error_messages={"invalid": "Email không hợp lệ"})

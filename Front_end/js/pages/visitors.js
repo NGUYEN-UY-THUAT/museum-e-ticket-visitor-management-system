@@ -60,7 +60,8 @@
         <button class="hh-btn hh-btn--ghost hh-btn--block" id="editBtn" type="button"><span class="material-symbols-outlined">edit</span> Sửa thông tin</button></div>`;
     $("detail").querySelectorAll("[data-st]").forEach((b) => b.addEventListener("click", async () => {
       const st = b.dataset.st;
-      const msg = { approved: `Duyệt đoàn ${g.group_name} (${g.size} khách) ngày ${Format.date(g.visit_date)}?`, rejected: `Từ chối đăng ký của ${g.group_name}?`, visited: `Xác nhận ${g.group_name} đã đến tham quan?` }[st];
+      if (st === "rejected") return rejectDialog(g);
+      const msg = { approved: `Duyệt đoàn ${g.group_name} (${g.size} khách) ngày ${Format.date(g.visit_date)}?`, visited: `Xác nhận ${g.group_name} đã đến tham quan?` }[st];
       if (!(await Modal.confirm(msg))) return;
       await Helpers.withBusy(b, async () => {
         await VisitorService.setStatus(g.id, st);
@@ -69,6 +70,27 @@
       });
     }));
     $("editBtn").addEventListener("click", () => openForm(g));
+  }
+
+  /** Từ chối đoàn: bắt buộc nhập lý do (gửi kèm email báo trưởng đoàn) */
+  function rejectDialog(g) {
+    const root = Modal.open({
+      title: "Từ chối đoàn " + g.group_name,
+      body: `<form id="rejectForm" class="hh-field" novalidate><label class="hh-label" for="reason">Lý do từ chối <span class="req">*</span></label>
+        <textarea class="hh-input" id="reason" name="reason" placeholder="Ví dụ: khung giờ đã kín, đề nghị đoàn chọn ngày khác"></textarea><span class="hh-error"></span></form>`,
+      footer: `<button class="hh-btn hh-btn--ghost" data-close type="button">Hủy</button><button class="hh-btn hh-btn--danger" id="rejectOk" type="button">Từ chối đoàn</button>`,
+    });
+    root.querySelector("#rejectOk").addEventListener("click", async (e) => {
+      const form = root.querySelector("#rejectForm");
+      const reason = form.reason.value.trim();
+      if (!Validation.showFieldErrors(form, reason.length < 5 ? { reason: "Vui lòng nhập lý do (ít nhất 5 ký tự)" } : {})) return;
+      await Helpers.withBusy(e.currentTarget, async () => {
+        await VisitorService.setStatus(g.id, "rejected", reason);
+        Modal.close();
+        Notify.success("Đã từ chối, hệ thống sẽ email báo trưởng đoàn");
+        await load();
+      });
+    });
   }
 
   function openForm(g = {}) {
