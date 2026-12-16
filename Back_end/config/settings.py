@@ -61,6 +61,7 @@ INSTALLED_APPS = [
     "apps.surveys",
     "apps.customers",
     "apps.support",
+    "apps.staff",  # cán bộ tại cổng và quầy: đăng nhập, soát vé, duyệt đoàn, đổi / hủy / hoàn vé
 ]
 
 MIDDLEWARE = [

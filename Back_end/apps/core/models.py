@@ -11,9 +11,11 @@ class User(models.Model):
     password_hash = models.CharField(max_length=255, null=True, blank=True)
     full_name = models.CharField(max_length=100, blank=True, default="")
     email = models.CharField(max_length=150, blank=True, default="")
+    phone = models.CharField(max_length=20, blank=True, default="")
     role = models.CharField(max_length=20, default="staff")  # admin | manager | staff
     is_active = models.BooleanField(default=True)
     status = models.CharField(max_length=10, default="active")  # active | locked
+    last_login = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(default=timezone.now)
 
     class Meta:
