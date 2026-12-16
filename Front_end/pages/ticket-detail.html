@@ -49,22 +49,8 @@
 <span class="text-outline-variant">/</span>
 <a class="hover:text-primary transition-colors" href="my-tickets.html">Vé của tôi</a>
 <span class="text-outline-variant">/</span>
-<span class="text-primary font-semibold">Chi tiết vé #VN-HIS-89214</span>
+<span class="text-primary font-semibold" id="tdCrumb">Chi tiết vé</span>
 </nav>
-<!-- Live Status Indicator & Quick View Toggle -->
-<div class="flex items-center gap-3 self-start md:self-auto">
-<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Chế độ xem mẫu:</span>
-<div class="inline-flex p-1 bg-surface-container rounded-xl shadow-inner">
-<button class="px-3.5 py-1.5 rounded-lg font-label-md text-label-md transition-all font-semibold bg-surface-container-lowest text-primary shadow-sm flex items-center gap-1.5" id="toggle-valid-btn" onclick="setTicketState('valid')">
-<span class="w-2 h-2 rounded-full bg-on-tertiary-container animate-pulse"></span>
-              Hợp lệ (Sẵn sàng)
-            </button>
-<button class="px-3.5 py-1.5 rounded-lg font-label-md text-label-md transition-all text-on-surface-variant hover:text-on-surface flex items-center gap-1.5" id="toggle-used-btn" onclick="setTicketState('used')">
-<span class="w-2 h-2 rounded-full bg-outline"></span>
-              Đã quét vào cổng
-            </button>
-</div>
-</div>
 </div>
 <!-- Main Layout: Asymmetric Split Grid -->
 <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
@@ -88,11 +74,9 @@
 <span class="material-symbols-outlined text-[24px]">verified</span>
                   ĐÃ VÀO CỔNG
                 </div>
-<div class="font-label-sm text-label-sm tracking-wider font-semibold opacity-90 mt-0.5">
-                  08:42 • 18/05/2025 • CỔNG A1
-                </div>
+<div class="font-label-sm text-label-sm tracking-wider font-semibold opacity-90 mt-0.5" id="tdUsedAt"></div>
 <div class="font-label-sm text-[10px] tracking-widest uppercase mt-0.5 opacity-75">
-                  MÃ KIỂM DUYỆT BẢO TÀNG LSQG
+                  Cổng vé Bảo tàng Di sản
                 </div>
 </div>
 </div>
@@ -110,18 +94,16 @@
 </div>
 <div>
 <div class="flex items-center gap-2">
-<span class="font-label-sm text-label-sm px-2.5 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-semibold tracking-wider uppercase">Di tích cấp Quốc gia Đặc biệt</span>
+<span class="font-label-sm text-label-sm px-2.5 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-semibold tracking-wider uppercase" id="tdStatus">Đang tải...</span>
 </div>
-<h1 class="font-headline-sm text-headline-sm text-primary font-bold mt-1">Bảo tàng Lịch sử Quốc gia</h1>
+<h1 class="font-headline-sm text-headline-sm text-primary font-bold mt-1" id="tdMuseum">Vé tham quan</h1>
 <p class="font-body-sm text-body-sm text-on-surface-variant flex items-center gap-1 mt-0.5">
-<span class="material-symbols-outlined text-[16px] text-secondary">location_on</span>
-                      01 Tràng Tiền & 216 Trần Quang Khải, Hoàn Kiếm, Hà Nội
-                    </p>
+<span class="material-symbols-outlined text-[16px] text-secondary">location_on</span><span id="tdAddress"></span></p>
 </div>
 </div>
 <div class="text-right shrink-0">
-<span class="font-label-sm text-label-sm text-on-surface-variant block uppercase tracking-wider">Mã hồ sơ</span>
-<span class="font-title-md text-title-md font-bold text-primary tracking-tight">#VN-HIS-89214</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant block uppercase tracking-wider">Mã vé</span>
+<span class="font-title-md text-title-md font-bold text-primary tracking-tight" id="tdCode"></span>
 </div>
 </div>
 <!-- Primary Logistics Pill Grid -->
@@ -129,26 +111,20 @@
 <div>
 <span class="font-label-sm text-label-sm text-on-surface-variant block uppercase tracking-wider">Ngày tham quan</span>
 <div class="font-title-md text-title-md text-primary font-bold mt-0.5 flex items-center gap-1.5">
-<span class="material-symbols-outlined text-[18px] text-secondary">calendar_today</span>
-                    18/05/2025
-                  </div>
-<span class="font-label-sm text-label-sm text-on-surface-variant font-medium">Chủ Nhật (Cuối tuần)</span>
+<span class="material-symbols-outlined text-[18px] text-secondary">calendar_today</span><span id="tdDate"></span></div>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-medium" id="tdWeekday"></span>
 </div>
 <div>
-<span class="font-label-sm text-label-sm text-on-surface-variant block uppercase tracking-wider">Khung giờ vàng</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant block uppercase tracking-wider">Khung giờ</span>
 <div class="font-title-md text-title-md text-primary font-bold mt-0.5 flex items-center gap-1.5">
-<span class="material-symbols-outlined text-[18px] text-secondary">schedule</span>
-                    08:00 - 10:00
-                  </div>
-<span class="font-label-sm text-label-sm text-on-tertiary-container font-semibold">Ưu tiên đón tiếp</span>
+<span class="material-symbols-outlined text-[18px] text-secondary">schedule</span><span id="tdSlot"></span></div>
+<span class="font-label-sm text-label-sm text-on-tertiary-container font-semibold" id="tdSlotNote">Vui lòng đến đúng giờ</span>
 </div>
 <div class="col-span-2 sm:col-span-1">
 <span class="font-label-sm text-label-sm text-on-surface-variant block uppercase tracking-wider">Cửa soát vé</span>
 <div class="font-title-md text-title-md text-primary font-bold mt-0.5 flex items-center gap-1.5">
-<span class="material-symbols-outlined text-[18px] text-secondary">meeting_room</span>
-                    Cổng chính A1
-                  </div>
-<span class="font-label-sm text-label-sm text-on-surface-variant">Mặt đường Tràng Tiền</span>
+<span class="material-symbols-outlined text-[18px] text-secondary">meeting_room</span>Cổng chính</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Quét mã QR tại cổng</span>
 </div>
 </div>
 <!-- Visitor Credentials & Breakdown -->
@@ -160,50 +136,26 @@
 <h3 class="font-label-lg text-label-lg text-primary uppercase tracking-wider font-semibold">Thông tin người đại diện</h3>
 </div>
 <div class="space-y-1.5 pl-6">
-<div class="font-title-md text-title-md text-on-surface font-bold">Nguyễn Văn An</div>
+<div class="font-title-md text-title-md text-on-surface font-bold" id="tdName"></div>
 <div class="font-body-sm text-body-sm text-on-surface-variant flex items-center gap-2">
-<span class="material-symbols-outlined text-[16px]">call</span>
-                      0912 345 678
-                    </div>
+<span class="material-symbols-outlined text-[16px]">call</span><span id="tdPhone"></span></div>
 <div class="font-body-sm text-body-sm text-on-surface-variant flex items-center gap-2">
-<span class="material-symbols-outlined text-[16px]">mail</span>
-                      an.nguyen@example.com
-                    </div>
-</div>
-<!-- Audio Guide Addon Pill -->
-<div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-tertiary/10 text-tertiary mt-2">
-<span class="material-symbols-outlined text-[18px] text-tertiary-fixed-dim">headphones</span>
-<span class="font-label-md text-label-md font-semibold">Đã kích hoạt Audio Guide 4 máy (VN / EN)</span>
+<span class="material-symbols-outlined text-[16px]">mail</span><span id="tdEmail"></span></div>
 </div>
 </div>
 <!-- Ticket breakdown itemization -->
 <div class="space-y-3 bg-surface-container rounded-2xl p-4">
 <div class="flex items-center justify-between pb-1">
-<span class="font-label-lg text-label-lg text-primary font-semibold">Chi tiết 04 lượt vé</span>
-<span class="font-label-sm text-label-sm px-2 py-0.5 rounded-full bg-tertiary/10 text-on-tertiary-container font-semibold">Đã thanh toán</span>
+<span class="font-label-lg text-label-lg text-primary font-semibold" id="tdCount"></span>
+<span class="font-label-sm text-label-sm px-2 py-0.5 rounded-full bg-tertiary/10 text-on-tertiary-container font-semibold" id="tdPay"></span>
 </div>
-<div class="space-y-2 text-body-sm font-body-sm">
-<div class="flex justify-between items-center text-on-surface">
-<span>2× Người lớn tiêu chuẩn</span>
-<span class="font-semibold text-right">120.000đ</span>
-</div>
-<div class="flex justify-between items-center text-on-surface">
-<span>1× Học sinh - Sinh viên</span>
-<span class="font-semibold text-right">40.000đ</span>
-</div>
-<div class="flex justify-between items-center text-on-surface-variant">
-<span>1× Trẻ em (&lt; 1m2)</span>
-<span class="font-medium text-tertiary text-right">Miễn phí</span>
-</div>
-</div>
+<div class="space-y-2 text-body-sm font-body-sm" id="tdLines"></div>
 <div class="pt-2 flex justify-between items-center">
 <div>
-<span class="font-label-sm text-label-sm text-on-surface-variant block">Tổng cộng thanh toán</span>
-<span class="font-label-sm text-[11px] text-secondary font-medium">Qua VNPAY-QR</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant block"><span id="tdTotalLabel">Tổng cộng</span></span>
+<span class="font-label-sm text-[11px] text-secondary font-medium" id="tdMethod"></span>
 </div>
-<div class="font-title-md text-title-md text-primary font-black">
-                      160.000đ
-                    </div>
+<div class="font-title-md text-title-md text-primary font-black" id="tdTotal"></div>
 </div>
 </div>
 </div>
@@ -229,7 +181,7 @@
 <!-- Dynamic Security Tag -->
 <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface-container-lowest text-primary shadow-sm mb-5">
 <span class="w-2 h-2 rounded-full bg-tertiary-fixed-dim animate-ping"></span>
-<span class="font-label-sm text-label-sm font-semibold tracking-wider">MÃ BẢO MẬT ĐỘNG ECC-256 BIT</span>
+<span class="font-label-sm text-label-sm font-semibold tracking-wider" id="tdQrTag">MÃ QR SOÁT VÉ</span>
 </div>
 <!-- High-Contrast Scannable QR Tile -->
 <div class="relative p-5 bg-surface-container-lowest rounded-3xl shadow-[0_8px_30px_rgba(3,36,72,0.12)]">
@@ -240,81 +192,19 @@
 <div class="absolute bottom-3 right-3 w-4 h-4 border-b-2 border-r-2 border-secondary rounded-br-sm pointer-events-none"></div>
 <!-- QR Code (Crisp Vector Matrix Mockup) -->
 <div class="w-52 h-52 sm:w-60 sm:h-60 flex items-center justify-center bg-white rounded-xl transition-all duration-300 relative" id="qr-matrix-wrapper">
-<!-- Pure Inline SVG QR Code Representation -->
-<svg class="w-full h-full p-2 text-primary" fill="currentColor" viewbox="0 0 100 100">
-<!-- Position Detection Top Left -->
-<rect fill="currentColor" height="28" rx="3" width="28" x="5" y="5"></rect>
-<rect fill="white" height="20" rx="2" width="20" x="9" y="9"></rect>
-<rect fill="currentColor" height="12" rx="1" width="12" x="13" y="13"></rect>
-<!-- Position Detection Top Right -->
-<rect fill="currentColor" height="28" rx="3" width="28" x="67" y="5"></rect>
-<rect fill="white" height="20" rx="2" width="20" x="71" y="9"></rect>
-<rect fill="currentColor" height="12" rx="1" width="12" x="75" y="13"></rect>
-<!-- Position Detection Bottom Left -->
-<rect fill="currentColor" height="28" rx="3" width="28" x="5" y="67"></rect>
-<rect fill="white" height="20" rx="2" width="20" x="9" y="71"></rect>
-<rect fill="currentColor" height="12" rx="1" width="12" x="13" y="75"></rect>
-<!-- Central Museum Emblem Mini Watermark -->
-<rect fill="currentColor" height="16" rx="3" width="16" x="42" y="42"></rect>
-<path d="M46 53h8v2h-8zm0-6h8v1h-8zm4-3l4 3h-8z" fill="white"></path>
-<!-- QR Data Clusters (Artistic Pattern) -->
-<rect height="4" width="4" x="36" y="8"></rect>
-<rect height="4" width="8" x="44" y="8"></rect>
-<rect height="4" width="4" x="56" y="8"></rect>
-<rect height="4" width="8" x="36" y="16"></rect>
-<rect height="8" width="4" x="48" y="16"></rect>
-<rect height="4" width="8" x="56" y="16"></rect>
-<rect height="8" width="4" x="36" y="24"></rect>
-<rect height="4" width="8" x="44" y="24"></rect>
-<rect height="8" width="4" x="8" y="36"></rect>
-<rect height="4" width="8" x="16" y="36"></rect>
-<rect height="8" width="4" x="28" y="36"></rect>
-<rect height="4" width="8" x="8" y="48"></rect>
-<rect height="8" width="4" x="20" y="48"></rect>
-<rect height="4" width="8" x="28" y="48"></rect>
-<rect height="4" width="4" x="8" y="56"></rect>
-<rect height="4" width="8" x="16" y="56"></rect>
-<rect height="4" width="8" x="68" y="36"></rect>
-<rect height="8" width="4" x="80" y="36"></rect>
-<rect height="4" width="8" x="88" y="36"></rect>
-<rect height="8" width="4" x="68" y="48"></rect>
-<rect height="4" width="8" x="76" y="44"></rect>
-<rect height="8" width="4" x="88" y="48"></rect>
-<rect height="4" width="8" x="68" y="56"></rect>
-<rect height="4" width="8" x="80" y="56"></rect>
-<rect height="4" width="8" x="36" y="68"></rect>
-<rect height="8" width="4" x="48" y="68"></rect>
-<rect height="4" width="8" x="56" y="68"></rect>
-<rect height="8" width="4" x="36" y="80"></rect>
-<rect height="4" width="8" x="44" y="76"></rect>
-<rect height="8" width="4" x="56" y="80"></rect>
-<rect height="4" width="8" x="36" y="88"></rect>
-<rect height="4" width="12" x="48" y="88"></rect>
-<rect height="8" width="4" x="68" y="68"></rect>
-<rect height="4" width="8" x="76" y="72"></rect>
-<rect height="8" width="4" x="88" y="68"></rect>
-<rect height="4" width="8" x="68" y="80"></rect>
-<rect height="8" width="4" x="80" y="80"></rect>
-<rect height="4" width="8" x="88" y="80"></rect>
-<rect height="4" width="4" x="68" y="88"></rect>
-<rect height="4" width="8" x="76" y="88"></rect>
-</svg>
-<!-- Scanning Line Animation -->
-<div class="absolute left-2 right-2 h-0.5 bg-secondary shadow-[0_0_8px_#c8a25a] pointer-events-none transition-all duration-1000 ease-in-out" id="scan-laser" style="top: 15%;"></div>
+<div id="tdQr" class="flex items-center justify-center"></div>
 </div>
 </div>
 <!-- Control Security Code String -->
 <div class="mt-4 flex flex-col items-center">
 <span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Mã số kiểm soát (Serial Code)</span>
 <div class="flex items-center gap-2 mt-1">
-<span class="font-title-md text-title-md font-mono font-bold tracking-widest text-primary" id="ticket-serial">VN-HIS-89214-SEC</span>
-<button class="p-1 rounded-lg hover:bg-surface-container transition-colors text-on-surface-variant hover:text-primary" onclick="navigator.clipboard?.writeText('VN-HIS-89214-SEC'); Notify.info('Đã sao chép mã số soát vé!');" title="Sao chép mã">
+<span class="font-title-md text-title-md font-mono font-bold tracking-widest text-primary" id="ticket-serial"></span>
+<button class="p-1 rounded-lg hover:bg-surface-container transition-colors text-on-surface-variant hover:text-primary" id="tdCopy" type="button" title="Sao chép mã">
 <span class="material-symbols-outlined text-[18px]">content_copy</span>
 </button>
 </div>
-<span class="font-label-sm text-[12px] text-on-surface-variant mt-1">
-                    Cập nhật thời gian thực • Tự động làm mới mã sau <span class="font-semibold text-primary">45s</span>
-</span>
+<span class="font-label-sm text-[12px] text-on-surface-variant mt-1" id="tdQrNote">Mỗi mã QR chỉ dùng cho 1 lần vào cổng</span>
 </div>
 </div>
 </div>
@@ -329,45 +219,9 @@
 <span class="material-symbols-outlined text-[18px]">print</span>
 <span>In vé</span>
 </button>
-<button class="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-xl bg-primary text-on-primary font-label-lg text-label-lg hover:bg-primary-container transition-all shadow-md" onclick="Notify.info('File PDF đang được tạo và chuẩn bị tải xuống...')">
-<span class="material-symbols-outlined text-[18px] text-secondary-fixed">download</span>
-<span>Tải file PDF</span>
-</button>
+<a class="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-xl bg-primary text-on-primary font-label-lg text-label-lg hover:bg-primary-container transition-all shadow-md" href="my-tickets.html" id="tdMine"><span class="material-symbols-outlined text-[18px] text-secondary-fixed">confirmation_number</span><span>Vé của tôi</span></a>
 </div>
 </div>
-</div>
-<!-- Quick Action Utility Grid -->
-<div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-<!-- Apple / Google Wallet -->
-<button class="p-4 rounded-2xl bg-surface-container-lowest hover:bg-surface-container-high transition-all shadow-sm text-left flex items-start gap-3 group" onclick="Notify.info('Đã gửi liên kết thêm vào Google / Apple Wallet về điện thoại của bạn.')">
-<div class="w-10 h-10 rounded-xl bg-primary/5 text-primary flex items-center justify-center shrink-0 group-hover:bg-primary group-hover:text-on-primary transition-colors">
-<span class="material-symbols-outlined text-[22px]">account_balance_wallet</span>
-</div>
-<div>
-<span class="font-title-md text-body-md font-bold text-primary block leading-snug">Apple & Google Wallet</span>
-<span class="font-label-sm text-label-sm text-on-surface-variant mt-0.5 block">Lưu vào thẻ ví điện thoại</span>
-</div>
-</button>
-<!-- Resend via Zalo & Email -->
-<button class="p-4 rounded-2xl bg-surface-container-lowest hover:bg-surface-container-high transition-all shadow-sm text-left flex items-start gap-3 group" onclick="Notify.info('Đã gửi lại toàn bộ thông tin mã vé qua Zalo (0912 345 678) và Email (an.nguyen@example.com).')">
-<div class="w-10 h-10 rounded-xl bg-secondary/10 text-secondary flex items-center justify-center shrink-0 group-hover:bg-secondary group-hover:text-on-secondary transition-colors">
-<span class="material-symbols-outlined text-[22px]">forward_to_inbox</span>
-</div>
-<div>
-<span class="font-title-md text-body-md font-bold text-primary block leading-snug">Gửi qua Zalo & Email</span>
-<span class="font-label-sm text-label-sm text-on-surface-variant mt-0.5 block">Nhận lại vé tức thời</span>
-</div>
-</button>
-<!-- Add to Calendar -->
-<button class="p-4 rounded-2xl bg-surface-container-lowest hover:bg-surface-container-high transition-all shadow-sm text-left flex items-start gap-3 group" onclick="Notify.info('Đã xuất lịch trình (.ics) cho Google Calendar & Outlook.')">
-<div class="w-10 h-10 rounded-xl bg-tertiary/10 text-tertiary flex items-center justify-center shrink-0 group-hover:bg-tertiary group-hover:text-on-tertiary transition-colors">
-<span class="material-symbols-outlined text-[22px]">event</span>
-</div>
-<div>
-<span class="font-title-md text-body-md font-bold text-primary block leading-snug">Thêm vào Lịch</span>
-<span class="font-label-sm text-label-sm text-on-surface-variant mt-0.5 block">Nhắc hẹn tham quan</span>
-</div>
-</button>
 </div>
 </div>
 <!-- RIGHT COLUMN: Guidelines, Location Map & Support Services (5 Cols) -->
@@ -381,38 +235,24 @@
 </div>
 <h3 class="font-title-md text-title-md text-primary font-bold">Vị trí & Hướng dẫn đến</h3>
 </div>
-<span class="font-label-sm text-label-sm px-2.5 py-1 rounded-full bg-surface-container text-on-surface-variant font-medium">Hoàn Kiếm, HN</span>
+<span class="font-label-sm text-label-sm px-2.5 py-1 rounded-full bg-surface-container text-on-surface-variant font-medium" id="tdCity"></span>
 </div>
 <!-- Map View Trigger Component -->
-<div aria-label="Bản đồ chỉ dẫn đường đi và vị trí Cổng chính A1 Bảo tàng Lịch sử Quốc gia tại góc phố Tràng Tiền và Trần Quang Khải Hà Nội, có các biểu tượng bãi đỗ xe ô tô, xe máy và trạm xe buýt di sản lân cận." class="w-full h-48 bg-cover bg-center rounded-2xl relative overflow-hidden group shadow-inner ticket-detail-photo-1" data-location="Bao tang Lich su Quoc gia, 1 Trang Tien, Hoan Kiem, Ha Noi" role="img">
+<div aria-label="Ảnh bảo tàng" class="w-full h-48 bg-cover bg-center rounded-2xl relative overflow-hidden group shadow-inner ticket-detail-photo-1" id="tdPhoto" role="img">
 <!-- Overlay map indicator -->
 <div class="absolute inset-0 bg-primary/20 backdrop-blur-[1px] group-hover:bg-primary/10 transition-colors"></div>
 <div class="absolute bottom-3 left-3 right-3 p-3 rounded-xl bg-surface-container-lowest/95 backdrop-blur-md flex items-center justify-between shadow-md">
 <div class="flex items-center gap-2">
 <span class="material-symbols-outlined text-secondary text-[20px]">pin_drop</span>
-<span class="font-label-md text-label-md text-primary font-semibold">Cổng A1: 01 Tràng Tiền</span>
+<span class="font-label-md text-label-md text-primary font-semibold" id="tdMapAddr"></span>
 </div>
-<a class="font-label-sm text-label-sm text-secondary hover:text-primary font-bold flex items-center gap-0.5" href="https://maps.google.com" rel="noopener" target="_blank">
+<a class="font-label-sm text-label-sm text-secondary hover:text-primary font-bold flex items-center gap-0.5" href="https://maps.google.com" id="tdMapLink" rel="noopener" target="_blank">
                   Mở chỉ đường
                   <span class="material-symbols-outlined text-[14px]">open_in_new</span>
 </a>
 </div>
 </div>
-<!-- Parking & Transit Insights -->
-<div class="space-y-2.5 pt-1">
-<div class="flex items-start gap-3 p-3 rounded-xl bg-surface-container-low">
-<span class="material-symbols-outlined text-[18px] text-primary shrink-0 mt-0.5">local_parking</span>
-<div class="font-body-sm text-body-sm text-on-surface leading-tight">
-<strong>Bãi đỗ xe:</strong> Trông giữ xe máy miễn phí trong khuôn viên (cổng 216 Trần Quang Khải). Bãi xe ô tô du lịch tại phố Lê Phụng Hiểu (cách 80m).
-                </div>
-</div>
-<div class="flex items-start gap-3 p-3 rounded-xl bg-surface-container-low">
-<span class="material-symbols-outlined text-[18px] text-primary shrink-0 mt-0.5">directions_bus</span>
-<div class="font-body-sm text-body-sm text-on-surface leading-tight">
-<strong>Xe buýt di sản:</strong> Tuyến số 02, 34, 40 dừng ngay trước Nhà Hát Lớn (đi bộ 2 phút tới bảo tàng).
-                </div>
-</div>
-</div>
+
 </div>
 <!-- Museum Code of Conduct & Regulations -->
 <div class="bg-surface-container-lowest rounded-3xl p-6 sm:p-7 shadow-[0_8px_30px_rgba(3,36,72,0.06)] space-y-4">
@@ -473,7 +313,7 @@
 </div>
 </div>
 <!-- Interactive Rating CTA -->
-<button class="w-full py-3 px-4 rounded-xl bg-secondary/10 hover:bg-secondary/20 text-secondary font-label-lg text-label-lg font-semibold flex items-center justify-center gap-2 transition-all" onclick="openReviewModal()">
+<button class="w-full py-3 px-4 rounded-xl bg-secondary/10 hover:bg-secondary/20 text-secondary font-label-lg text-label-lg font-semibold flex items-center justify-center gap-2 transition-all" id="tdReview" type="button">
 <span class="material-symbols-outlined text-[18px]">rate_review</span>
 <span>Đánh giá & Góp ý chuyến tham quan</span>
 </button>
@@ -483,68 +323,17 @@
 <span class="material-symbols-outlined text-[16px]">info</span>
 <span>Đổi khung giờ miễn phí trước 24 giờ</span>
 </div>
-<a class="font-label-md text-label-md text-primary font-semibold hover:text-secondary transition-colors underline" href="ticket-change.html">
+<a class="font-label-md text-label-md text-primary font-semibold hover:text-secondary transition-colors underline" href="ticket-change.html" id="tdChange">
                 Hỗ trợ / Đổi giờ
               </a>
 </div>
 </div>
-<!-- Cultural Archive Exhibition Vignette Card -->
-<div class="rounded-3xl p-6 bg-gradient-to-br from-primary to-primary-container text-on-primary shadow-lg relative overflow-hidden">
-<div class="relative z-10 space-y-3">
-<div class="flex items-center gap-2">
-<span class="material-symbols-outlined text-[18px] text-secondary-fixed">auto_awesome</span>
-<span class="font-label-sm text-label-sm text-secondary-fixed font-semibold uppercase tracking-wider">Đang diễn ra song song</span>
-</div>
-<h4 class="font-headline-sm text-headline-sm font-bold leading-tight">Triển lãm chuyên đề: "Báu vật Hoàng cung Thăng Long"</h4>
-<p class="font-body-sm text-body-sm text-surface-container-high leading-relaxed">
-                Vé của bạn đã bao gồm quyền tham quan khu trưng bày cổ vật ngọc tỷ và đồ ngự dụng triều Lê - Nguyễn tại Cánh Đông bảo tàng.
-              </p>
-<div class="pt-1">
-<a class="inline-flex items-center gap-1.5 font-label-md text-label-md text-secondary-fixed hover:text-surface-bright font-bold" href="museum-detail.html">
-<span>Khám phá sơ đồ phòng trưng bày</span>
-<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
-</a>
-</div>
-</div>
-<!-- Vignette Artifact Background Image Overlay -->
-<div aria-label="Ảnh cận cảnh chiếc bình gốm hoa lam cổ thời Lê sơ của Việt Nam với hoa văn men lam tinh xảo, trưng bày dưới ánh đèn bảo tàng nghệ thuật lịch lãm." class="absolute -right-10 -bottom-10 w-44 h-44 rounded-full bg-cover bg-center opacity-25 mix-blend-screen pointer-events-none ticket-detail-photo-2" role="img"></div>
+
 </div>
 </div>
 </div>
 </div>
-</div>
-<!-- Review Modal Dialogue (Hidden by Default) -->
-<div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-primary/60 backdrop-blur-sm hidden" id="review-modal">
-<div class="bg-surface-container-lowest rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl space-y-5">
-<div class="flex items-center justify-between">
-<div class="flex items-center gap-3">
-<div class="w-10 h-10 rounded-xl bg-secondary-fixed/50 text-secondary flex items-center justify-center">
-<span class="material-symbols-outlined text-[24px]">grade</span>
-</div>
-<h3 class="font-headline-sm text-headline-sm text-primary font-bold">Đánh giá trải nghiệm</h3>
-</div>
-<button class="w-8 h-8 rounded-full bg-surface-container flex items-center justify-center text-on-surface-variant hover:text-primary" onclick="closeReviewModal()">
-<span class="material-symbols-outlined text-[18px]">close</span>
-</button>
-</div>
-<p class="font-body-sm text-body-sm text-on-surface-variant">
-        Cảm nghĩ của bạn về không gian trưng bày và dịch vụ soát vé tại Bảo tàng Lịch sử Quốc gia ngày hôm nay?
-      </p>
-<!-- Interactive Star Picker -->
-<div class="flex justify-center gap-2 py-2 text-secondary">
-<button class="p-1 hover:scale-125 transition-transform" onclick="selectStar(1)"><span class="material-symbols-outlined text-[32px] icon-filled">star</span></button>
-<button class="p-1 hover:scale-125 transition-transform" onclick="selectStar(2)"><span class="material-symbols-outlined text-[32px] icon-filled">star</span></button>
-<button class="p-1 hover:scale-125 transition-transform" onclick="selectStar(3)"><span class="material-symbols-outlined text-[32px] icon-filled">star</span></button>
-<button class="p-1 hover:scale-125 transition-transform" onclick="selectStar(4)"><span class="material-symbols-outlined text-[32px] icon-filled">star</span></button>
-<button class="p-1 hover:scale-125 transition-transform" onclick="selectStar(5)"><span class="material-symbols-outlined text-[32px] icon-filled">star</span></button>
-</div>
-<textarea class="w-full p-3.5 rounded-xl bg-surface-container-low font-body-sm text-body-sm text-on-surface outline-none focus:ring-2 focus:ring-primary" placeholder="Chia sẻ thêm cảm nhận của bạn (Hiện vật yêu thích, chất lượng Audio Guide, thái độ nhân viên...)" rows="3"></textarea>
-<div class="flex items-center justify-end gap-3 pt-2">
-<button class="px-5 py-2.5 rounded-xl font-label-lg text-label-lg text-on-surface-variant hover:bg-surface-container" onclick="closeReviewModal()">Hủy</button>
-<button class="px-6 py-2.5 rounded-xl bg-primary text-on-primary font-label-lg text-label-lg font-semibold shadow-md" onclick="submitReview()">Gửi đánh giá</button>
-</div>
-</div>
-</div>
+
 <!-- Interactive JavaScript logic for toggling ticket state and micro-interactions -->
 
 </div></main>
@@ -560,6 +349,11 @@
   <script src="../js/services/api.service.js"></script>
   <script src="../js/services/auth.service.js"></script>
   <script src="../js/services/customer.service.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="../js/services/mock/museum.mock.js"></script>
+  <script src="../js/services/museum.service.js"></script>
+  <script src="../js/services/ticket.service.js"></script>
+  <script src="../js/services/booking.service.js"></script>
   <script src="../js/components/notification.js"></script>
   <script src="../js/components/public-navbar.js"></script>
   <script src="../js/components/footer.js"></script>

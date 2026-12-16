@@ -10,7 +10,7 @@ HTML + CSS + JavaScript thuần (không React, không cần build). Backend dùn
 - Tài khoản và mã vé chạy thử không ghi trong giao diện hay README; xem ghi chú riêng của nhóm.
 - Nút "Tiếp tục với Google" chạy giả lập khi `USE_MOCK` bật hoặc `APP_CONFIG.GOOGLE_CLIENT_ID` để trống; điền Client ID và tắt mock để dùng Google thật.
 
-Mặc định `USE_MOCK: true` trong `js/config/api.config.js`: dữ liệu mẫu lưu ở localStorage của trình duyệt.
+Mặc định `USE_MOCK: false` trong `js/config/api.config.js`: các trang gọi backend Django ở `BASE_URL` (http://localhost:8000/api). Đổi thành `true` để chạy thử giao diện bằng dữ liệu mẫu lưu ở localStorage khi không bật backend.
 Khi backend MySQL sẵn sàng, đổi thành `false` và sửa `BASE_URL`.
 
 ## Cấu trúc

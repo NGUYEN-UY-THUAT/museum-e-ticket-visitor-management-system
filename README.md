@@ -122,7 +122,7 @@ CREATE DATABASE museum CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 2. Trang cho khách: bắt đầu từ `index.html` (đặt vé, sự kiện, đoàn khách, vé của tôi... đều đi được từ thanh menu).
 3. Cán bộ đăng nhập ở cùng trang `pages/account-login.html` bằng tên đăng nhập và được chuyển sang trang quản trị. Tài khoản chạy thử được ghi riêng, không để trong giao diện hay README.
 
-Mặc định `USE_MOCK: true` trong `js/config/api.config.js`, mọi dữ liệu được lưu trong `localStorage`. Khi backend sẵn sàng, đổi thành `false` và sửa `BASE_URL` thành địa chỉ API. Danh sách endpoint backend cần cung cấp nằm trong `Front_end/README.md`.
+Mặc định `USE_MOCK: false` trong `js/config/api.config.js`: frontend gọi backend Django ở `BASE_URL`. Đổi thành `true` để chạy giao diện bằng dữ liệu mẫu trong `localStorage` khi không bật backend. Danh sách endpoint backend cần cung cấp nằm trong `Front_end/README.md`.
 
 ## Giấy phép
 
