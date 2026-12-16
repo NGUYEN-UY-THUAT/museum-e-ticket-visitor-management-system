@@ -1,8 +1,15 @@
 # Backend – Hệ thống vé điện tử & quản lý khách tham quan bảo tàng
 
-Django 5.2 + Django REST Framework. **Giai đoạn 1: phía khách tham quan, chưa cần cơ sở dữ liệu.**
-Dữ liệu đang nằm trong RAM và được nạp sẵn dữ liệu mẫu (giống dữ liệu giả của frontend), tắt server là dữ liệu mới mất.
-Khi làm MySQL chỉ thay lớp lưu trữ (`apps/core/store.py`), còn service / serializer / view giữ nguyên.
+Django 5.2 + Django REST Framework + MySQL / MariaDB. Hiện có các API phía khách tham quan.
+
+Nơi lưu dữ liệu chọn bằng `DATA_BACKEND` trong file `.env`:
+
+| `DATA_BACKEND` | Lưu ở đâu | Khi nào dùng |
+|---|---|---|
+| `memory` (mặc định) | RAM, nạp sẵn dữ liệu mẫu; tắt server là mất dữ liệu mới | Chạy thử nhanh, không cần cài CSDL |
+| `mysql` | MySQL 8 hoặc MariaDB (kể cả MariaDB 10.4 của XAMPP) | Chạy thật, xem dữ liệu bằng phpMyAdmin |
+
+Hai chế độ trả về dữ liệu cùng dạng, service / serializer / view không phân biệt (xem `apps/core/store.py` và `apps/core/orm.py`).
 
 ## Chạy thử (Windows)
 
@@ -16,7 +23,65 @@ python manage.py runserver
 ```
 
 Mở http://127.0.0.1:8000/api/health thấy `{"status": "ok"}` là chạy được.
-Chạy kiểm thử tự động: `python manage.py test` (33 test, không cần CSDL).
+Chạy kiểm thử tự động: `python manage.py test` (37 test; với `DATA_BACKEND=memory` không cần CSDL).
+
+## Chạy với MySQL bằng XAMPP (Windows)
+
+1. Mở **XAMPP Control Panel**, bấm **Start** ở dòng **MySQL** (và **Apache** nếu muốn dùng phpMyAdmin).
+2. Vào http://localhost/phpmyadmin → tab **SQL**, chạy:
+   ```sql
+   CREATE DATABASE museum_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+   ```
+   (hoặc **New** → tên `museum_db`, bảng mã `utf8mb4_unicode_ci` → **Create**). Bảng mã utf8mb4 để lưu đúng tiếng Việt.
+3. Sửa file `.env`:
+   ```ini
+   DATA_BACKEND=mysql
+   DB_NAME=museum_db
+   DB_USER=root
+   DB_PASSWORD=
+   DB_HOST=127.0.0.1
+   DB_PORT=3306
+   ```
+   (XAMPP mặc định tài khoản `root`, mật khẩu trống. Nếu đã đặt mật khẩu cho root thì điền vào `DB_PASSWORD`.)
+4. Cài driver, tạo bảng và nạp dữ liệu mẫu:
+   ```bat
+   pip install -r requirements-mysql.txt
+   python manage.py migrate
+   python manage.py seed_data
+   python manage.py runserver
+   ```
+   `seed_data` chỉ nạp khi CSDL còn trống; muốn xóa hết và nạp lại thì chạy `python manage.py seed_data --reset`.
+5. Mở phpMyAdmin → `museum_db` sẽ thấy các bảng `museums`, `tickets`, `events`... Đặt vé trên web xong bấm lại bảng `tickets` là thấy vé mới.
+
+Lưu ý:
+- **Phiên bản:** XAMPP 8.x đi kèm MariaDB 10.4 (xem ở phpMyAdmin → trang chủ, mục *Database server*). Django 5.2 bản gốc đòi MariaDB ≥ 10.5 và báo lỗi `MariaDB 10.5 or later is required`; dự án dùng backend riêng `config/db_mysql` để chạy được cả 10.4 (đã thử với MariaDB 10.4.34, MariaDB 10.11 và MySQL 8.0). Không cần nâng cấp XAMPP.
+- **Cài `mysqlclient` bị lỗi** (thường do Python quá mới): `pip install pymysql`, backend tự dùng PyMySQL thay thế.
+- **Giờ trong CSDL** (`created_at`, `paid_at`...) lưu theo giờ UTC (chậm 7 tiếng so với giờ Việt Nam); API trả về đã đổi sang giờ Việt Nam.
+- **Chạy test với MySQL:** `python manage.py test` sẽ tự tạo CSDL tạm `test_museum_db` rồi xóa khi xong (tài khoản cần quyền CREATE DATABASE, `root` của XAMPP có sẵn). Đặt `DATA_BACKEND=memory` thì test chạy không cần CSDL.
+- **Sửa model** (thêm cột / bảng): sửa `apps/<app>/models.py` → `python manage.py makemigrations` → `python manage.py migrate`, rồi commit cả file trong `migrations/`.
+
+## Cơ sở dữ liệu
+
+Các bảng (tên bảng trùng tên dùng trong `Repository("...")` và ERD `uml/src/12_erd.puml`):
+
+| Bảng | Model | Nội dung |
+|---|---|---|
+| `museums` | `museums.Museum` | Bảo tàng, giờ mở cửa, ngày mở cửa (`open_days` JSON), sức chứa mỗi khung giờ |
+| `ticket_types` | `tickets.TicketType` | Loại vé, giá (`museum_id` NULL = áp dụng mọi bảo tàng) |
+| `time_slots` | `tickets.TimeSlot` | Ô (ngày × khung giờ) được cán bộ chỉnh sức chứa / khóa |
+| `tickets` | `tickets.Ticket` | Vé điện tử: mã `TK…` (duy nhất), trạng thái pending / paid / used / cancelled / expired |
+| `ticket_requests` | `tickets.TicketRequest` | Yêu cầu đổi ngày-giờ / hủy vé hoàn tiền |
+| `checkins` | `tickets.Checkin` | Lịch sử soát vé tại cổng (cho phía cán bộ) |
+| `events`, `event_registrations` | `events.Event`, `events.EventRegistration` | Sự kiện và đăng ký tham dự (mã `EV…`) |
+| `visitor_groups` | `groups.VisitorGroup` | Đoàn khách |
+| `surveys` | `surveys.Survey` | Phiếu khảo sát |
+| `customers` | `customers.Customer` | Tài khoản khách (mật khẩu băm PBKDF2) |
+| `users` | `core.User` | Tài khoản cán bộ / quản lý |
+| `contact_messages` | `support.ContactMessage` | Tin nhắn trang Liên hệ |
+| `app_config` | `core.ConfigEntry` | Cấu hình dạng JSON: `settings`, `survey_config` |
+
+Mã vé, email, số điện thoại dùng bảng mã `utf8mb4_bin` (phân biệt hoa thường, có dấu) để tra cứu chính xác.
+Django còn tạo vài bảng hệ thống (`django_migrations`, `auth_*`, `django_content_type`), không cần quan tâm.
 
 **Nối với frontend:** trong `Front_end/js/config/api.config.js` đổi `USE_MOCK: true` thành `USE_MOCK: false`
 (`BASE_URL` đã là `http://localhost:8000/api`). Mở frontend bằng Live Server (cổng 5500).
@@ -25,7 +90,8 @@ Dữ liệu mẫu (kể cả tài khoản khách để thử) nằm trong `apps/
 
 ## Hướng dẫn cho nhóm
 
-- **Làm MySQL:** viết `models.py` cho từng app theo ERD, rồi viết lớp Repository dùng ORM cùng tên hàm với `apps/core/store.py` (`all / filter / first / get / create / update / delete / atomic`). Đặt `DATA_BACKEND=mysql`, `pip install -r requirements-mysql.txt`, `python manage.py makemigrations && python manage.py migrate`. Service và view không cần sửa.
+- **Lưu dữ liệu:** service luôn gọi `Repository("<tên bảng>")` (`all / filter / first / exists / get / create / update / delete / atomic`), không import model trực tiếp; như vậy code chạy được cả `memory` lẫn `mysql`. Ghi cột chưa có trong model sẽ báo lỗi rõ tên cột: thêm cột vào `models.py` rồi `makemigrations`.
+- Trước khi mở PR, chạy `python manage.py test` ở **cả hai** chế độ (`DATA_BACKEND=memory` và `DATA_BACKEND=mysql`).
 - **Làm phía cán bộ:** tạo app mới (ví dụ `apps/staff`, `apps/checkins`), thêm vào `INSTALLED_APPS` và `config/urls.py`. Dùng lại `services` sẵn có (ví dụ `apps.tickets.services.get_by_code` để soát vé). Endpoint frontend quản trị đang gọi nằm trong `Front_end/js/config/api.config.js`.
 - Mỗi thay đổi thêm test vào `tests.py` của app và chạy `python manage.py test` trước khi mở PR.
 - Không commit file `.env` (đã có trong `.gitignore`); thêm biến mới thì ghi vào `.env.example`.
@@ -35,16 +101,20 @@ Dữ liệu mẫu (kể cả tài khoản khách để thử) nằm trong `apps/
 ```
 Back_end/
 ├── manage.py
-├── requirements.txt          # thư viện giai đoạn này
-├── requirements-mysql.txt    # cài thêm mysqlclient khi làm CSDL
+├── requirements.txt          # thư viện chính
+├── requirements-mysql.txt    # cài thêm mysqlclient khi dùng MySQL / MariaDB
 ├── .env.example              # mẫu cấu hình (chép thành .env)
 ├── config/
 │   ├── settings.py           # cấu hình: CORS, JWT, email, DATA_BACKEND (memory | mysql), quy định nghiệp vụ
+│   ├── db_mysql/             # backend MySQL của Django, chạy được cả MariaDB 10.4 (XAMPP)
 │   ├── urls.py               # gom URL các app dưới /api/
 │   └── wsgi.py, asgi.py
 └── apps/
     ├── core/                 # dùng chung
-    │   ├── store.py          # lớp lưu trữ (Repository) – hiện là RAM, sau này đổi sang MySQL
+    │   ├── store.py          # lớp lưu trữ (Repository): RAM hoặc MySQL tùy DATA_BACKEND
+    │   ├── orm.py            # Repository dùng Django ORM (MySQL), nạp dữ liệu mẫu vào CSDL
+    │   ├── models.py         # bảng users (cán bộ), app_config (cấu hình)
+    │   ├── management/commands/seed_data.py  # python manage.py seed_data [--reset]
     │   ├── seed/             # dữ liệu mẫu (data.py, museums.json)
     │   ├── exceptions.py     # lỗi trả về dạng {"message": "..."} cho frontend
     │   ├── qr.py             # sinh ảnh mã QR (PNG/SVG)
@@ -61,7 +131,7 @@ Back_end/
 ```
 
 Mỗi app chia theo lớp: `urls.py` (đường dẫn) → `views.py` (nhận request, trả JSON) →
-`serializers.py` (kiểm tra dữ liệu) → `services.py` (quy tắc nghiệp vụ) → `Repository` (lưu trữ). `tests.py` là kiểm thử.
+`serializers.py` (kiểm tra dữ liệu) → `services.py` (quy tắc nghiệp vụ) → `Repository` (lưu trữ) → `models.py` (bảng MySQL, `migrations/`). `tests.py` là kiểm thử.
 
 ## Danh sách API (tiền tố `/api`)
 
@@ -109,6 +179,5 @@ Lỗi luôn trả về `{"message": "Câu thông báo tiếng Việt", "errors":
 
 ## Chưa làm (giai đoạn sau)
 
-- **MySQL**: viết `models.py` theo ERD (`uml/src/12_erd.puml`), `makemigrations`, lớp Repository dùng ORM, đặt `DATA_BACKEND=mysql` và cài `requirements-mysql.txt`.
 - **Phía cán bộ**: đăng nhập cán bộ, soát vé QR tại cổng, duyệt đoàn / yêu cầu đổi vé, quản lý sự kiện, thống kê.
 - Cổng thanh toán thật (VNPay / MoMo) thay cho `/tickets/<mã>/pay` giả lập.

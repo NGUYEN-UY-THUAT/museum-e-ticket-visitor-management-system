@@ -1,14 +1,19 @@
-"""Lớp test dùng chung: không cần cơ sở dữ liệu, nạp lại dữ liệu mẫu trước mỗi test."""
+"""Lớp test dùng chung: nạp lại dữ liệu mẫu trước mỗi test.
+
+DATA_BACKEND=memory: không cần cơ sở dữ liệu.
+DATA_BACKEND=mysql : Django tạo CSDL test riêng (test_museum_db), mỗi test xóa sạch bảng rồi nạp lại dữ liệu mẫu."""
 from datetime import timedelta
 
 from django.test import SimpleTestCase
 from rest_framework.test import APIClient
 
-from .store import reset_store
+from .store import reset_store, use_database
 from .utils import js_weekday, today
 
 
 class ApiTestCase(SimpleTestCase):
+    databases = {"default"} if use_database() else set()
+
     def setUp(self):
         reset_store()
         self.client = APIClient()

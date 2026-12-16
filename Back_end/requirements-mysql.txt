@@ -1,3 +1,5 @@
-# Cài thêm khi bắt đầu làm phần cơ sở dữ liệu MySQL
+# Cài thêm khi dùng MySQL / MariaDB (DATA_BACKEND=mysql)
 -r requirements.txt
-mysqlclient>=2.2
+mysqlclient>=2.2            # driver MySQL cho Django (Windows có sẵn bản cài sẵn, không cần biên dịch)
+# Nếu cài mysqlclient bị lỗi: gỡ dòng trên, dùng dòng dưới (backend tự nhận PyMySQL)
+# PyMySQL>=1.1

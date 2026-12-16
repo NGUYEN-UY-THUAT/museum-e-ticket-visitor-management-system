@@ -1,8 +1,9 @@
 """Cấu hình Django cho backend Bảo tàng Di sản.
 
-Giai đoạn hiện tại: chưa có cơ sở dữ liệu. Dữ liệu được lưu trong RAM (apps.core.store)
-và nạp sẵn dữ liệu mẫu giống frontend. Khi làm phần MySQL chỉ cần đặt DATA_BACKEND=mysql
-trong file .env, cài requirements-mysql.txt và viết models + migrations.
+Nơi lưu dữ liệu chọn bằng DATA_BACKEND trong file .env:
+- memory (mặc định): dữ liệu mẫu trong RAM, không cần cài CSDL (apps.core.store).
+- mysql: MySQL 8 / MariaDB (kể cả MariaDB 10.4 của XAMPP). Cài requirements-mysql.txt,
+  chạy `python manage.py migrate` rồi `python manage.py seed_data` (xem README.md).
 """
 from datetime import timedelta
 from pathlib import Path
@@ -45,7 +46,7 @@ if not SECRET_KEY:
 ALLOWED_HOSTS = env_list("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1,testserver")
 
 INSTALLED_APPS = [
-    # contenttypes + auth: cần cho simplejwt và (sau này) tài khoản cán bộ; chưa truy vấn CSDL nên chưa cần MySQL
+    # contenttypes + auth: cần cho simplejwt (bảng tài khoản của dự án là customers và users, không dùng auth_user)
     "django.contrib.contenttypes",
     "django.contrib.auth",
     "django.contrib.staticfiles",
@@ -90,17 +91,24 @@ DATA_BACKEND = env("DATA_BACKEND", "memory")  # memory | mysql
 if DATA_BACKEND == "mysql":
     DATABASES = {
         "default": {
-            "ENGINE": "django.db.backends.mysql",
+            # = django.db.backends.mysql, thêm hỗ trợ MariaDB 10.4 của XAMPP (config/db_mysql/base.py)
+            "ENGINE": "config.db_mysql",
             "NAME": env("DB_NAME", "museum_db"),
             "USER": env("DB_USER", "root"),
             "PASSWORD": env("DB_PASSWORD"),
             "HOST": env("DB_HOST", "127.0.0.1"),
             "PORT": env("DB_PORT", "3306"),
             "OPTIONS": {"charset": "utf8mb4", "init_command": "SET sql_mode='STRICT_TRANS_TABLES'"},
+            "TEST": {"NAME": env("DB_TEST_NAME", "test_" + env("DB_NAME", "museum_db")),
+                     "CHARSET": "utf8mb4", "COLLATION": "utf8mb4_unicode_ci"},
         }
     }
+elif DATA_BACKEND == "memory":
+    DATABASES = {}  # dữ liệu trong RAM, không dùng cơ sở dữ liệu
 else:
-    DATABASES = {}  # chưa dùng cơ sở dữ liệu
+    from django.core.exceptions import ImproperlyConfigured
+
+    raise ImproperlyConfigured("DATA_BACKEND chỉ nhận memory hoặc mysql")
 
 # Bộ nhớ đệm trong RAM: dùng lưu mã OTP quên mật khẩu (không cần CSDL)
 CACHES = {"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}}
