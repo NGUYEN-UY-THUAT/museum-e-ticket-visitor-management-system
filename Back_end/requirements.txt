@@ -1,7 +1,7 @@
-# Thư viện cho backend (chưa cần MySQL)
-Django>=5.2,<5.3            # bản LTS, hỗ trợ đến 04/2028
+# Thu vien cho backend (comment khong dau de pip tren Windows doc duoc)
+Django>=5.2,<5.3            # ban LTS, ho tro den 04/2028
 djangorestframework>=3.15
-djangorestframework-simplejwt>=5.3   # ký / kiểm tra token đăng nhập của khách
-django-cors-headers>=4.4    # cho phép frontend (Live Server :5500) gọi API
-qrcode[pil]>=7.4            # sinh ảnh mã QR cho vé điện tử
-python-dotenv>=1.0          # đọc file .env
+djangorestframework-simplejwt>=5.3   # ky / kiem tra token dang nhap cua khach
+django-cors-headers>=4.4    # cho phep frontend (Live Server :5500) goi API
+qrcode[pil]>=7.4            # sinh anh ma QR cho ve dien tu
+python-dotenv>=1.0          # doc file .env
