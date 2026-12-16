@@ -23,7 +23,7 @@ python manage.py runserver
 ```
 
 Mở http://127.0.0.1:8000/api/health thấy `{"status": "ok"}` là chạy được.
-Chạy kiểm thử tự động: `python manage.py test` (37 test; với `DATA_BACKEND=memory` không cần CSDL).
+Chạy kiểm thử tự động: `python manage.py test` (70 test; với `DATA_BACKEND=memory` không cần CSDL).
 
 ## Chạy với MySQL bằng XAMPP (Windows)
 
@@ -76,7 +76,7 @@ Các bảng (tên bảng trùng tên dùng trong `Repository("...")` và ERD `um
 | `visitor_groups` | `groups.VisitorGroup` | Đoàn khách |
 | `surveys` | `surveys.Survey` | Phiếu khảo sát |
 | `customers` | `customers.Customer` | Tài khoản khách (mật khẩu băm PBKDF2) |
-| `users` | `core.User` | Tài khoản cán bộ / quản lý |
+| `users` | `core.User` | Tài khoản cán bộ / quản lý (mật khẩu băm PBKDF2, `role`: staff / manager / admin, `status`: active / locked) |
 | `contact_messages` | `support.ContactMessage` | Tin nhắn trang Liên hệ |
 | `app_config` | `core.ConfigEntry` | Cấu hình dạng JSON: `settings`, `survey_config` |
 
@@ -127,7 +127,8 @@ Back_end/
     ├── groups/               # đặt vé đoàn
     ├── surveys/              # khảo sát mức độ hài lòng
     ├── customers/            # tài khoản khách: đăng ký, đăng nhập (JWT), Google, quên mật khẩu OTP, hồ sơ
-    └── support/              # tin nhắn trang Liên hệ
+    ├── support/              # tin nhắn trang Liên hệ
+    └── staff/                # cán bộ tại cổng và quầy: đăng nhập, soát vé QR, duyệt đoàn, đổi / hủy / hoàn vé
 ```
 
 Mỗi app chia theo lớp: `urls.py` (đường dẫn) → `views.py` (nhận request, trả JSON) →
@@ -166,6 +167,37 @@ Mỗi app chia theo lớp: `urls.py` (đường dẫn) → `views.py` (nhận re
 | POST | `/customers/me/password` | Đổi mật khẩu |
 | GET | `/customers/me/tickets` | Vé của tôi |
 
+### API cán bộ tại cổng và quầy (`apps/staff`)
+
+Đăng nhập bằng `POST /auth/login`, các API còn lại gửi kèm `Authorization: Bearer <token>` (token cán bộ; token khách bị từ chối với mã 401).
+Tài khoản mẫu: `staff / staff123` (cán bộ), `manager / manager123` (quản lý), `admin / admin123` (quản trị); `linh.vu` đang bị khóa.
+Token mang claim `staff_id` và `role` nên API phía quản lý dùng chung được token này.
+
+| Phương thức | Đường dẫn | Chức năng |
+|---|---|---|
+| POST | `/auth/login` | `{username, password}` (username hoặc email) → `{token, user}`; tài khoản bị khóa báo lỗi |
+| GET | `/auth/me` | Cán bộ đang đăng nhập |
+| POST | `/staff/checkins` | Quét QR `{code, gate}` → `{ok, result, message, ticket, checkin}`; `result`: ok / used / cancelled / unpaid / wrong_date / not_found. Hợp lệ thì vé chuyển "Đã sử dụng" |
+| GET | `/staff/checkins?date=&gate=&result=` | Lịch sử soát vé (mặc định hôm nay, kèm tên cán bộ) |
+| GET | `/staff/checkins/summary?date=` | Số lượt soát, hợp lệ / không hợp lệ, số khách đã vào |
+| GET | `/staff/groups?status=&date=&keyword=`, `/staff/groups/<id>` | Danh sách đoàn (chờ duyệt lên đầu) |
+| POST | `/staff/groups/<id>/approve` `{note}` | Duyệt đoàn: ngày chưa qua, khung giờ không khóa và còn đủ chỗ |
+| POST | `/staff/groups/<id>/reject` `{reason}` | Từ chối (bắt buộc lý do) |
+| POST | `/staff/groups/<id>/checkin` `{gate}` | Đoàn đã duyệt vào cổng đúng ngày → "Đã tham quan" |
+| GET | `/staff/tickets?status=&date=&keyword=` | Danh sách vé cho trang quản trị (mới nhất trước) |
+| POST | `/staff/tickets` | Bán vé tại quầy: kiểm tra chỗ như đặt online, thu tiền ngay (email không bắt buộc) |
+| PUT | `/staff/groups/<id>` | Sửa thông tin đoàn chờ duyệt / đã duyệt |
+| POST | `/staff/tickets/<mã>/pay` | Thu tiền tại quầy: vé chờ thanh toán → đã thanh toán |
+| POST | `/staff/tickets/<mã>/change` `{new_visit_date, new_time_slot, note}` | Đổi ngày / khung giờ tại quầy (đúng quy định 24 giờ, còn chỗ) |
+| POST | `/staff/tickets/<mã>/cancel` `{reason, refund_method}` | Hủy vé tại quầy, tiền hoàn theo quy định (`refund_method`: cash / original / bank) |
+| GET | `/staff/ticket-requests?status=&type=` | Yêu cầu đổi giờ / hủy vé của khách (chờ duyệt lên đầu) |
+| POST | `/staff/ticket-requests/<id>/approve` `{note}` | Duyệt: đổi giờ thì kiểm tra lại chỗ trống rồi cập nhật vé; hủy thì vé "Đã hủy" + số tiền hoàn |
+| POST | `/staff/ticket-requests/<id>/reject` `{reason}` | Từ chối (bắt buộc lý do), vé giữ nguyên |
+
+Duyệt / từ chối đoàn và yêu cầu đổi / hủy vé đều gửi email cho khách (chưa cấu hình SMTP thì in ra terminal).
+Trang quản trị (`checkin`, `tickets`, `orders`, `visitors`, `dashboard`) tự gọi các API này khi `USE_MOCK: false` và cán bộ đã đăng nhập.
+Đổi / hủy tại quầy vẫn lưu một dòng `ticket_requests` (đã duyệt, `processed_by` = cán bộ) để tra soát và thống kê hoàn tiền.
+
 Lỗi luôn trả về `{"message": "Câu thông báo tiếng Việt", "errors": {...}}` với mã 400 / 401 / 404.
 
 ## Quy định nghiệp vụ đã cài (trong `config/settings.py` → `MUSEUM`)
@@ -179,5 +211,5 @@ Lỗi luôn trả về `{"message": "Câu thông báo tiếng Việt", "errors":
 
 ## Chưa làm (giai đoạn sau)
 
-- **Phía cán bộ**: đăng nhập cán bộ, soát vé QR tại cổng, duyệt đoàn / yêu cầu đổi vé, quản lý sự kiện, thống kê.
+- **Phía quản lý**: quản lý sự kiện, thống kê (phần cán bộ cổng / quầy đã có ở `apps/staff`).
 - Cổng thanh toán thật (VNPay / MoMo) thay cho `/tickets/<mã>/pay` giả lập.

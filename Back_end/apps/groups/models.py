@@ -22,6 +22,9 @@ class VisitorGroup(models.Model):
                                        ("visited", "Đã tham quan"), ("rejected", "Từ chối")])
     approved_by = models.ForeignKey("core.User", null=True, blank=True, on_delete=models.SET_NULL, related_name="+",
                                        db_column="approved_by")
+    processed_at = models.DateTimeField(null=True, blank=True)  # lúc cán bộ duyệt / từ chối
+    staff_note = models.TextField(blank=True, default="")       # ghi chú / lý do từ chối của cán bộ
+    visited_at = models.DateTimeField(null=True, blank=True)    # lúc đoàn vào cổng
     created_at = models.DateTimeField(default=timezone.now)
 
     class Meta:

@@ -1,8 +1,12 @@
-/* Thay cho vehicle.service.js trong mẫu: đặt vé, phát hành vé QR, soát vé */
+/* Thay cho vehicle.service.js trong mẫu: đặt vé, phát hành vé QR, soát vé.
+   USE_MOCK = false + cán bộ đã đăng nhập: danh sách vé, soát vé, thu tiền, hủy vé gọi API /staff/... (Back_end/apps/staff). */
+const STAFF_API = () => !API_CONFIG.USE_MOCK && !!localStorage.getItem(APP_CONFIG.TOKEN_KEY);
+const ticketCode = (t) => encodeURIComponent(t.code);
+
 window.TicketService = {
   types: async () => (await ApiService.get(API_CONFIG.ENDPOINTS.TICKET_TYPES)).sort((a, b) => a.id - b.id),
   saveType: (t) => (t.id ? ApiService.put(`${API_CONFIG.ENDPOINTS.TICKET_TYPES}/${t.id}`, t) : ApiService.post(API_CONFIG.ENDPOINTS.TICKET_TYPES, t)),
-  list: (filter = {}) => ApiService.get(API_CONFIG.ENDPOINTS.TICKETS, filter),
+  list: (filter = {}) => ApiService.get(STAFF_API() ? API_CONFIG.ENDPOINTS.STAFF_TICKETS : API_CONFIG.ENDPOINTS.TICKETS, filter),
   get: (id) => ApiService.get(`${API_CONFIG.ENDPOINTS.TICKETS}/${id}`),
   async findByCode(code) {
     const list = await ApiService.get(API_CONFIG.ENDPOINTS.TICKETS, { code: code.trim().toUpperCase() });
@@ -29,14 +33,31 @@ window.TicketService = {
     });
   },
   update: (id, data) => ApiService.put(`${API_CONFIG.ENDPOINTS.TICKETS}/${id}`, data),
-  cancel(id) {
-    return this.update(id, { status: "cancelled" });
+  /** Bán vé tại quầy: khách trả tiền ngay (email không bắt buộc) */
+  async sell(d) {
+    if (STAFF_API())
+      return ApiService.post(API_CONFIG.ENDPOINTS.STAFF_TICKETS, { ...d, ticket_type_id: Number(d.ticket_type_id), quantity: Number(d.quantity) });
+    const t = await this.book(d);
+    if (d.time_slot) await this.update(t.id, { time_slot: d.time_slot, sold_by: AuthService.user()?.username, channel: "counter" });
+    return { ...t, time_slot: d.time_slot };
   },
-  markPaid(id) {
-    return this.update(id, { status: "paid" });
+  /** Hủy vé (nhận cả vé hoặc id vé). Vé đã thanh toán: hủy tại quầy, tiền hoàn tính theo quy định */
+  cancel(t, data = {}) {
+    if (STAFF_API())
+      return t.status === "pending"
+        ? ApiService.post(`${API_CONFIG.ENDPOINTS.TICKETS}/${ticketCode(t)}/cancel`)
+        : ApiService.post(`${API_CONFIG.ENDPOINTS.STAFF_TICKETS}/${ticketCode(t)}/cancel`, data);
+    return this.update(t.id ?? t, { status: "cancelled" });
+  },
+  /** Thu tiền tại quầy cho vé chờ thanh toán */
+  markPaid(t) {
+    if (STAFF_API()) return ApiService.post(`${API_CONFIG.ENDPOINTS.STAFF_TICKETS}/${ticketCode(t)}/pay`);
+    return this.update(t.id ?? t, { status: "paid" });
   },
   /** Kiểm soát lượt vào: kiểm tra mã QR và ghi nhận lượt vào */
   async checkIn(code, gate = "Cổng A") {
+    // Backend kiểm tra vé, chuyển vé sang "Đã sử dụng" và ghi lịch sử trong 1 lần gọi
+    if (STAFF_API()) return ApiService.post(API_CONFIG.ENDPOINTS.STAFF_CHECKINS, { code, gate });
     const staff = AuthService.user()?.username || "";
     const ticket = await this.findByCode(code);
     const log = (result) => ApiService.post(API_CONFIG.ENDPOINTS.CHECKIN, { ticket_code: code.toUpperCase(), gate, staff, checked_at: new Date().toISOString(), result });
@@ -79,6 +100,13 @@ window.TicketService = {
   createRequest(data) {
     return ApiService.post(API_CONFIG.ENDPOINTS.TICKET_REQUESTS, { ...data, status: "pending" });
   },
-  requests: (filter = {}) => ApiService.get(API_CONFIG.ENDPOINTS.TICKET_REQUESTS, filter),
-  checkins: (filter = {}) => ApiService.get(API_CONFIG.ENDPOINTS.CHECKIN, filter),
+  /** Có ticket_code: yêu cầu của 1 vé (trang khách). Không có: mọi yêu cầu (trang quản trị) */
+  requests: (filter = {}) =>
+    ApiService.get(STAFF_API() && !filter.ticket_code ? API_CONFIG.ENDPOINTS.STAFF_TICKET_REQUESTS : API_CONFIG.ENDPOINTS.TICKET_REQUESTS, filter),
+  /** Lịch sử soát vé; backend trả code / staff_name -> đổi về ticket_code / staff như dữ liệu mẫu */
+  async checkins(filter = {}) {
+    if (!STAFF_API()) return ApiService.get(API_CONFIG.ENDPOINTS.CHECKIN, filter);
+    const rows = await ApiService.get(API_CONFIG.ENDPOINTS.STAFF_CHECKINS, filter);
+    return rows.map((c) => ({ ...c, ticket_code: c.code, staff: c.staff_name }));
+  },
 };

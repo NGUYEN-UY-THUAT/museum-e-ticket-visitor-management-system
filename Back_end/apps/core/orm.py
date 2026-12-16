@@ -184,7 +184,7 @@ class OrmKeyValue:
 
 # ------------------------------------------------------------------ dữ liệu mẫu
 # Thứ tự nạp: bảng cha trước bảng con (khóa ngoại)
-SEED_ORDER = ["museums", "customers", "users", "ticket_types", "tickets", "time_slots", "ticket_requests",
+SEED_ORDER = ["museums", "customers", "users", "ticket_types", "tickets", "checkins", "time_slots", "ticket_requests",
               "events", "event_registrations", "visitor_groups", "surveys", "contact_messages"]
 KEY_VALUE_TABLES = ["settings", "survey_config"]
 
@@ -204,7 +204,7 @@ def clear_all():
                 cursor.execute(f"TRUNCATE TABLE `{t}`")
             cursor.execute("SET FOREIGN_KEY_CHECKS = 1")
         else:
-            for t in reversed(SEED_ORDER + ["app_config", "checkins"]):
+            for t in reversed(SEED_ORDER + ["app_config"]):
                 if t in tables:
                     model_for(t).objects.all().delete()
 

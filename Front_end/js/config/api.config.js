@@ -31,5 +31,10 @@ window.API_CONFIG = {
     USERS: "/users", // Tài khoản cán bộ (GET/POST/PUT; PUT /users/:id/reset-password)
     TIME_SLOTS: "/time-slots", // GET ?museum_id=&from=&to= -> sức chứa từng khung giờ; PUT/POST lưu điều chỉnh
     SURVEY_CONFIG: "/survey-config", // GET/PUT nội dung câu hỏi khảo sát
+    // Cán bộ tại cổng và quầy (cần token cán bộ từ /auth/login; chỉ dùng khi USE_MOCK = false)
+    STAFF_TICKETS: "/staff/tickets", // GET ?status=&date=&keyword= ; POST bán vé tại quầy ; POST /:code/pay | /:code/change | /:code/cancel
+    STAFF_CHECKINS: "/staff/checkins", // POST {code, gate} quét QR -> {ok, result, message, ticket} ; GET ?date=&gate=&result=
+    STAFF_GROUPS: "/staff/groups", // GET ?status=&date=&keyword= ; PUT /:id ; POST /:id/approve | /:id/reject {reason} | /:id/checkin
+    STAFF_TICKET_REQUESTS: "/staff/ticket-requests", // GET ?status=&type= ; POST /:id/approve | /:id/reject {reason}
   },
 };

@@ -6,11 +6,7 @@ window.OrderService = (function () {
   return {
     /** Toàn bộ đơn, kèm tên loại vé và các yêu cầu của từng vé */
     async list() {
-      const [tickets, types, requests] = await Promise.all([
-        ApiService.get(EP().TICKETS),
-        ApiService.get(EP().TICKET_TYPES),
-        ApiService.get(EP().TICKET_REQUESTS),
-      ]);
+      const [tickets, types, requests] = await Promise.all([TicketService.list(), TicketService.types(), TicketService.requests()]);
       const typeName = Object.fromEntries(types.map((t) => [t.id, t.name]));
       return tickets.map((t) => {
         const reqs = requests.filter((r) => String(r.ticket_id) === String(t.id)).sort((a, b) => b.id - a.id);
@@ -18,10 +14,12 @@ window.OrderService = (function () {
       });
     },
 
-    markPaid: (ticket) => ApiService.put(`${EP().TICKETS}/${ticket.id}`, { status: "paid" }),
+    markPaid: (ticket) => TicketService.markPaid(ticket),
 
-    /** Duyệt yêu cầu: đổi giờ -> cập nhật ngày/khung giờ; hủy -> vé "cancelled" + ghi số tiền hoàn */
+    /** Duyệt yêu cầu: đổi giờ -> cập nhật ngày/khung giờ; hủy -> vé "cancelled" + ghi số tiền hoàn.
+        Backend thật làm cả hai bước (kiểm tra lại chỗ trống, tính tiền hoàn) trong 1 lần gọi. */
     async approve(req) {
+      if (STAFF_API()) return ApiService.post(`${EP().STAFF_TICKET_REQUESTS}/${req.id}/approve`);
       const staff = AuthService.user()?.username || "";
       if (req.type === "change") {
         await ApiService.put(`${EP().TICKETS}/${req.ticket_id}`, { visit_date: req.new_visit_date, time_slot: req.new_time_slot });
@@ -32,6 +30,7 @@ window.OrderService = (function () {
     },
 
     reject(req, reason) {
+      if (STAFF_API()) return ApiService.post(`${EP().STAFF_TICKET_REQUESTS}/${req.id}/reject`, { reason });
       const staff = AuthService.user()?.username || "";
       return ApiService.put(`${EP().TICKET_REQUESTS}/${req.id}`, { status: "rejected", reject_reason: reason, processed_by: staff, processed_at: new Date().toISOString() });
     },

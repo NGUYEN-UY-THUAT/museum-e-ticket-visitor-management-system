@@ -3,12 +3,19 @@ Ngày tháng tính lùi / tiến so với hôm nay nên lúc nào chạy cũng c
 Tên trường trùng tên cột MySQL dự kiến (xem uml/src/12_erd.puml)."""
 import json
 from datetime import timedelta
+from functools import lru_cache
 from pathlib import Path
 
 from django.contrib.auth.hashers import make_password
 from django.utils import timezone
 
 SEED_DIR = Path(__file__).resolve().parent
+
+
+@lru_cache(maxsize=None)
+def hashed(password):
+    """Băm mật khẩu mẫu 1 lần cho mỗi lần chạy (PBKDF2 chậm, test nạp lại dữ liệu mẫu rất nhiều lần)."""
+    return make_password(password)
 
 
 def build_seed():
@@ -90,7 +97,23 @@ def build_seed():
         ],
         "customers": [
             {"id": 1, "full_name": "Nguyễn Văn An", "email": "an@gmail.com", "phone": "0901234567",
-             "password_hash": make_password("123456"), "google_id": None, "created_at": d(-30) + "T08:00:00"},
+             "password_hash": hashed("123456"), "google_id": None, "created_at": d(-30) + "T08:00:00"},
+        ],
+        # Tài khoản cán bộ (bảng users). Mật khẩu mẫu giống frontend: admin/admin123, staff/staff123
+        "users": [
+            {"id": i + 1, "username": u, "password_hash": hashed(pw), "full_name": n, "email": m, "phone": p, "role": r,
+             "is_active": 1, "status": st, "last_login": None, "created_at": d(-100 + i) + "T08:00:00"}
+            for i, (u, pw, n, m, p, r, st) in enumerate([
+                ("admin", "admin123", "Lê An", "an.le@baotangdisan.vn", "0903111222", "admin", "active"),
+                ("staff", "staff123", "Trần Đức Hải", "hai.tran@baotangdisan.vn", "0903222333", "staff", "active"),
+                ("manager", "manager123", "Nguyễn Thị Mai", "mai.nguyen@baotangdisan.vn", "0903333444", "manager", "active"),
+                ("linh.vu", "staff123", "Vũ Tuấn Linh", "linh.vu@baotangdisan.vn", "0903666777", "staff", "locked"),
+            ])
+        ],
+        # Lịch sử soát vé tại cổng
+        "checkins": [
+            {"id": 1, "ticket_id": 2, "code": "TK8B2Y0RW3", "gate": "Cổng chính", "checked_by": 2, "result": "ok",
+             "checked_at": d(0) + "T09:15:00"},
         ],
         "contact_messages": [],
         # Bảng cấu hình 1 bản ghi
