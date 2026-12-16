@@ -1,11 +1,10 @@
 """Lớp lưu trữ dữ liệu (repository).
 
-Hiện tại chưa có MySQL nên dữ liệu nằm trong RAM (MemoryStore) và được nạp dữ liệu mẫu
-khi khởi động server; tắt server là dữ liệu mới bị mất.
-
-Các service chỉ gọi Repository (all / filter / get / create / update / delete), không đụng
-trực tiếp vào cách lưu. Khi làm MySQL, viết lớp OrmRepository dùng Django models có cùng các
-hàm này và đổi DATA_BACKEND=mysql — service, serializer, view giữ nguyên.
+Các service chỉ gọi Repository / KeyValue (all / filter / get / create / update / delete), không đụng
+trực tiếp vào cách lưu. Nơi lưu chọn bằng DATA_BACKEND trong file .env:
+- memory: dữ liệu trong RAM (MemoryStore), nạp dữ liệu mẫu khi khởi động, tắt server là mất dữ liệu mới.
+- mysql : MySQL / MariaDB qua Django models (apps/core/orm.py: OrmRepository, OrmKeyValue).
+Hai cách lưu trả về dict cùng dạng nên service, serializer, view giữ nguyên.
 """
 import copy
 import threading
@@ -46,24 +45,40 @@ class MemoryStore:
 _store = None
 
 
+def use_database():
+    """True khi DATA_BACKEND=mysql (dữ liệu nằm trong MySQL / MariaDB)."""
+    if settings.DATA_BACKEND not in ("memory", "mysql"):
+        raise ValueError("DATA_BACKEND chỉ nhận memory hoặc mysql (đang là %r)" % settings.DATA_BACKEND)
+    return settings.DATA_BACKEND == "mysql"
+
+
 def get_store():
     global _store
     if _store is None:
-        if settings.DATA_BACKEND != "memory":
-            raise NotImplementedError(
-                "DATA_BACKEND=%s chưa được hỗ trợ: phần MySQL (models + OrmRepository) chưa làm." % settings.DATA_BACKEND
-            )
         _store = MemoryStore()
     return _store
 
 
 def reset_store():
-    """Nạp lại dữ liệu mẫu (dùng trong test)."""
-    get_store().reset()
+    """Nạp lại dữ liệu mẫu (dùng trong test). MySQL: xóa sạch các bảng rồi nạp lại."""
+    if use_database():
+        from . import orm
+
+        orm.reset()
+    else:
+        get_store().reset()
 
 
 class Repository:
-    """Truy cập một bảng. Tên bảng trùng tên bảng MySQL trong ERD (tickets, events, ...)."""
+    """Truy cập một bảng. Tên bảng trùng tên bảng MySQL trong ERD (tickets, events, ...).
+    Khi DATA_BACKEND=mysql, Repository("tickets") trả về OrmRepository("tickets") (cùng các hàm)."""
+
+    def __new__(cls, table):
+        if cls is Repository and use_database():
+            from .orm import OrmRepository
+
+            return OrmRepository(table)
+        return super().__new__(cls)
 
     def __init__(self, table):
         self.name = table
@@ -134,6 +149,13 @@ class Repository:
 
 class KeyValue:
     """Bảng cấu hình dạng 1 bản ghi (settings, survey_config)."""
+
+    def __new__(cls, name):
+        if cls is KeyValue and use_database():
+            from .orm import OrmKeyValue
+
+            return OrmKeyValue(name)
+        return super().__new__(cls)
 
     def __init__(self, name):
         self.name = name
