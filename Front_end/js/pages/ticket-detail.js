@@ -101,5 +101,5 @@ SiteFooter.render();
   $("tdReview").addEventListener("click", () => (location.href = Helpers.routeUrl("SURVEY", { code: t.code })));
   $("tdChange").href = Helpers.routeUrl("TICKET_CHANGE", { code: t.code });
   if (status !== "paid" && status !== "pending") $("tdChange").classList.add("hidden");
-  $("tdMine").href = CustomerService.isLoggedIn() ? Helpers.routeUrl("MY_TICKETS") : Helpers.routeUrl("TICKET_LOOKUP", { code: t.code });
+  $("tdMine").href = CustomerService.isLoggedIn() ? Helpers.routeUrl("MY_TICKETS") : Helpers.routeUrl("ACCOUNT_LOGIN", { next: "my-tickets.html" });
 })();

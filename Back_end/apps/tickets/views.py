@@ -7,8 +7,7 @@ from apps.core.exceptions import NotFound
 from apps.core.qr import make_qr
 
 from . import services
-from .serializers import (AvailabilityQuerySerializer, BookingSerializer, LookupOtpSerializer, PaySerializer,
-                          TicketRequestSerializer)
+from .serializers import AvailabilityQuerySerializer, BookingSerializer, PaySerializer, TicketRequestSerializer
 
 
 def with_qr(request, t):
@@ -31,35 +30,15 @@ def time_slots(request):
     return Response(services.availability(p["museum_id"], p["start"], p["end"]))
 
 
-@api_view(["GET", "POST"])
+@api_view(["POST"])
 def tickets(request):
-    """GET  /api/tickets?code= — tra cứu vé bằng mã (email / SĐT: dùng /api/tickets/lookup/otp + /api/tickets/lookup)
-    POST /api/tickets — đặt vé, trả về vé kèm mã vé và qr_url."""
-    if request.method == "GET":
-        p = request.query_params
-        rows = services.lookup(code=p.get("code", ""), email=p.get("email", ""), phone=p.get("phone", ""))
-        return Response([with_qr(request, t) for t in rows])
+    """POST /api/tickets — đặt vé, trả về vé kèm mã vé và qr_url.
+    Không còn tra cứu công khai theo email / SĐT: khách đăng nhập xem vé ở GET /api/customers/me/tickets;
+    người có mã vé (in trên vé, gửi trong email) xem ở GET /api/tickets/code/<mã>."""
     s = BookingSerializer(data=request.data)
     s.is_valid(raise_exception=True)
     t = services.book(s.validated_data, customer=getattr(request.user, "customer", None))
     return Response(with_qr(request, t), status=status.HTTP_201_CREATED)
-
-
-@api_view(["POST"])
-def lookup_otp(request):
-    """POST /api/tickets/lookup/otp {contact: email hoặc SĐT} — gửi OTP tới email đặt vé"""
-    s = LookupOtpSerializer(data=request.data)
-    s.is_valid(raise_exception=True)
-    return Response(services.request_lookup_otp(s.validated_data["contact"]))
-
-
-@api_view(["POST"])
-def lookup_verify(request):
-    """POST /api/tickets/lookup {contact, otp} — đúng OTP thì trả danh sách vé"""
-    s = LookupOtpSerializer(data=request.data)
-    s.is_valid(raise_exception=True)
-    rows = services.verify_lookup(s.validated_data["contact"], s.validated_data.get("otp", ""))
-    return Response([with_qr(request, t) for t in rows])
 
 
 @api_view(["GET"])

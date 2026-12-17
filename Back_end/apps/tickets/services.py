@@ -3,10 +3,7 @@ loại vé, sức chứa khung giờ, đặt vé, thanh toán (giả lập), tra
 Khớp TicketService, TimeSlotService ở frontend và sơ đồ trạng thái vé (uml/src/09_state_ve.puml)."""
 from datetime import timedelta
 
-import secrets
-
 from django.conf import settings
-from django.core.cache import cache
 
 from apps.core import emails
 from apps.core.exceptions import BusinessError, NotFound
@@ -130,74 +127,6 @@ def get_by_id(pk):
     if not t:
         raise NotFound("Không tìm thấy vé")
     return t
-
-
-def lookup(code="", email="", phone=""):
-    """Tra cứu vé không cần tài khoản bằng mã vé (mã vé là bí mật in trên vé / gửi trong email).
-    Tra theo email hoặc số điện thoại phải xác minh OTP gửi tới email đặt vé (request_lookup_otp / verify_lookup),
-    để người chỉ biết số điện thoại của người khác không xem được mã vé và QR."""
-    if code:
-        rows = tickets.filter(code=code.strip().upper())
-        return [present(t) for t in sorted(rows, key=lambda t: -t["id"])]
-    if email or phone:
-        raise BusinessError("Tra cứu theo email hoặc số điện thoại cần xác minh mã OTP gửi tới email đặt vé")
-    raise BusinessError("Nhập mã vé, email hoặc số điện thoại để tra cứu")
-
-
-LOOKUP_OTP_MAX_ATTEMPTS = 5
-
-
-def _contact_rows(contact):
-    """Trả về (khóa cache, các vé) theo email hoặc số điện thoại."""
-    value = str(contact or "").strip()
-    if not value:
-        raise BusinessError("Nhập email hoặc số điện thoại để tra cứu")
-    if "@" in value:
-        value = value.lower()
-        return f"ticket-lookup:email:{value}", tickets.filter(email=value)
-    value = value.replace(" ", "").replace(".", "")
-    return f"ticket-lookup:phone:{value}", tickets.filter(phone=value)
-
-
-def mask_email(email):
-    name, _, domain = str(email).partition("@")
-    return (name[:2] + "***@" + domain) if domain else "***"
-
-
-def request_lookup_otp(contact):
-    """Bước 1: gửi OTP 6 số tới email đã dùng khi đặt vé. Không cho biết số điện thoại / email có vé hay không."""
-    key, rows = _contact_rows(contact)
-    result = {"success": True, "message": "Nếu có vé khớp, mã xác nhận đã được gửi tới email dùng khi đặt vé"}
-    addresses = sorted({t["email"] for t in rows if t.get("email")})
-    if not addresses:
-        return result
-    otp = f"{secrets.randbelow(900000) + 100000}"
-    cache.set(key, {"otp": otp, "attempts": 0}, RULES["OTP_TTL_SECONDS"])
-    for addr in addresses:
-        emails.send(addr, "Mã xác nhận tra cứu vé",
-                    f"Mã xác nhận tra cứu vé của bạn là {otp}. Mã có hiệu lực trong {RULES['OTP_TTL_SECONDS'] // 60} phút.\n"
-                    "Nếu bạn không yêu cầu tra cứu, hãy bỏ qua email này.")
-    result["sent_to"] = [mask_email(a) for a in addresses]
-    if settings.DEBUG:
-        result["demo_otp"] = otp  # chỉ để chạy thử khi chưa cấu hình SMTP
-    return result
-
-
-def verify_lookup(contact, otp):
-    """Bước 2: đúng OTP thì trả danh sách vé. Sai quá 5 lần phải gửi lại mã."""
-    key, rows = _contact_rows(contact)
-    saved = cache.get(key)
-    if not saved:
-        raise BusinessError("Mã xác nhận đã hết hạn hoặc chưa được gửi, vui lòng gửi lại")
-    if saved["otp"] != str(otp or "").strip():
-        saved["attempts"] += 1
-        if saved["attempts"] >= LOOKUP_OTP_MAX_ATTEMPTS:
-            cache.delete(key)
-            raise BusinessError("Nhập sai quá nhiều lần, vui lòng gửi lại mã")
-        cache.set(key, saved, RULES["OTP_TTL_SECONDS"])
-        raise BusinessError("Mã xác nhận không đúng")
-    cache.delete(key)
-    return [present(t) for t in sorted(rows, key=lambda t: -t["id"])]
 
 
 def tickets_of_customer(customer):
