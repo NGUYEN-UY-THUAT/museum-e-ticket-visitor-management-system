@@ -377,3 +377,49 @@ def reject_request(pk, staff, reason):
            f"Xin chào {t['customer_name']},\n\nYêu cầu {'đổi ngày / khung giờ' if r['type'] == 'change' else 'hủy vé'} của vé {t['code']} "
            f"chưa được chấp nhận.\nLý do: {r['staff_note']}\nVé của bạn vẫn giữ nguyên.\n")
     return r
+
+
+# ---------------------------------------------------------------- Điểm danh khách dự sự kiện
+event_registrations = Repository("event_registrations")
+events = Repository("events")
+EVENT_CODE_RE = re.compile(r"EV[A-Z0-9]{4,}")
+
+
+def list_event_registrations(event_id, keyword=""):
+    if not events.get(event_id):
+        raise NotFound("Không tìm thấy sự kiện")
+    rows = event_registrations.filter(event_id=event_id)
+    k = str(keyword or "").strip().lower()
+    if k:
+        rows = [r for r in rows if k in f"{r.get('full_name', '')} {r.get('email', '')} {r.get('code', '')} {r.get('phone', '')}".lower()]
+    return sorted(rows, key=lambda r: r["id"], reverse=True)
+
+
+def event_checkin(raw_code, event_id):
+    """Điểm danh 1 mã đăng ký cho sự kiện đang chọn: {ok, result, message, registration, event_title}."""
+    text = str(raw_code or "").strip().upper()
+    found = EVENT_CODE_RE.search(text)
+    code = found.group(0) if found else text
+    if not code:
+        raise BusinessError("Vui lòng quét hoặc nhập mã đăng ký")
+    with event_registrations.atomic():
+        r = event_registrations.first(code=code)
+        if not r:
+            return {"ok": False, "result": "not_found", "message": f"Mã “{code}” không có trong hệ thống", "registration": None}
+        ev = events.get(r["event_id"])
+        if int(r["event_id"]) != int(event_id):
+            return {"ok": False, "result": "other_event", "message": "Mã thuộc sự kiện khác",
+                    "registration": r, "event_title": ev["title"] if ev else ""}
+        if ev and ev.get("status") == "cancelled":
+            return {"ok": False, "result": "cancelled", "message": "Sự kiện đã bị hủy", "registration": r}
+        if r.get("checked_in") in (True, 1):
+            return {"ok": False, "result": "already", "message": "Khách đã điểm danh trước đó", "registration": r}
+        r = event_registrations.update(r["id"], {"checked_in": 1, "checked_in_at": now_iso()})
+    return {"ok": True, "result": "ok", "message": "Điểm danh thành công", "registration": r}
+
+
+def undo_event_checkin(pk):
+    r = event_registrations.get(pk)
+    if not r:
+        raise NotFound("Không tìm thấy mã đăng ký")
+    return event_registrations.update(pk, {"checked_in": 0, "checked_in_at": None})

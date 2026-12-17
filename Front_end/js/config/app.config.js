@@ -3,7 +3,7 @@ window.APP_CONFIG = {
   TOKEN_KEY: "museum_token",
   USER_KEY: "museum_user",
   PAGE_SIZE: 10,
-  ROLES: { ADMIN: "admin", STAFF: "staff" },
+  ROLES: { ADMIN: "admin", MANAGER: "manager", STAFF: "staff" },
   TICKET_STATUS: {
     paid: { label: "Đã thanh toán", badge: "success" },
     pending: { label: "Chờ thanh toán", badge: "warning" },
@@ -129,7 +129,7 @@ Object.assign(window.APP_CONFIG, {
    Vai trò khớp biểu đồ lớp: Role = admin | staff (users.role trong MySQL).
    ========================================================================== */
 Object.assign(window.APP_CONFIG, {
-  ROLE_LABELS: { admin: "Quản trị viên", staff: "Cán bộ vận hành" },
+  ROLE_LABELS: { admin: "Quản trị viên", manager: "Quản lý", staff: "Cán bộ vận hành" },
   STAFF_STATUS: {
     active: { label: "Đang hoạt động", badge: "success" },
     locked: { label: "Đã khóa", badge: "danger" },
@@ -137,18 +137,21 @@ Object.assign(window.APP_CONFIG, {
   /** Bảng quyền theo vai trò (chỉ để hiển thị; backend kiểm tra lại theo role) */
   ROLE_PERMISSIONS: [
     { group: "Vận hành hằng ngày", items: [
-      { label: "Soát vé tại cổng, điểm danh sự kiện", staff: true, admin: true },
-      { label: "Xem đơn hàng, xác nhận thanh toán", staff: true, admin: true },
-      { label: "Duyệt yêu cầu đổi giờ / hoàn tiền", staff: true, admin: true },
-      { label: "Duyệt đoàn khách, quản lý sự kiện", staff: true, admin: true },
-      { label: "Điều chỉnh sức chứa khung giờ", staff: true, admin: true },
+      { label: "Soát vé tại cổng, điểm danh sự kiện", staff: true, manager: true, admin: true },
+      { label: "Xem đơn hàng, xác nhận thanh toán", staff: true, manager: true, admin: true },
+      { label: "Duyệt yêu cầu đổi giờ / hoàn tiền", staff: true, manager: true, admin: true },
+      { label: "Duyệt đoàn khách", staff: true, manager: true, admin: true },
+    ] },
+    { group: "Quản lý bảo tàng", items: [
+      { label: "Quản lý sự kiện, xem danh sách đăng ký", staff: false, manager: true, admin: true },
+      { label: "Điều chỉnh sức chứa khung giờ", staff: false, manager: true, admin: true },
+      { label: "Thêm, sửa, tạm đóng bảo tàng; loại vé & giá", staff: false, manager: true, admin: true },
+      { label: "Soạn khảo sát, xem kết quả khảo sát", staff: false, manager: true, admin: true },
+      { label: "Xem thống kê doanh thu", staff: false, manager: true, admin: true },
+      { label: "Cài đặt hệ thống", staff: false, manager: true, admin: true },
     ] },
     { group: "Quản trị hệ thống", items: [
-      { label: "Thêm, sửa, tạm đóng bảo tàng", staff: false, admin: true },
-      { label: "Soạn nội dung khảo sát", staff: false, admin: true },
-      { label: "Xem thống kê doanh thu", staff: false, admin: true },
-      { label: "Quản lý tài khoản cán bộ", staff: false, admin: true },
-      { label: "Cài đặt hệ thống", staff: false, admin: true },
+      { label: "Quản lý tài khoản cán bộ", staff: false, manager: false, admin: true },
     ] },
   ],
   MUSEUM_STATUS: {
@@ -169,28 +172,28 @@ Object.assign(window.APP_CONFIG, {
     not_found: { label: "Không tồn tại", badge: "danger" },
   },
 
-  /** Menu trái khu vực quản trị (href tính trong thư mục pages/; adminOnly: chỉ quản trị viên) */
+  /** Menu trái khu vực quản trị (href tính trong thư mục pages/; level "manager": quản lý + quản trị viên, level "admin": chỉ quản trị viên) */
   ADMIN_MENU: [
     { section: "Tổng quan" },
     { key: "dashboard", label: "Bảng điều khiển", icon: "space_dashboard", href: "dashboard.html" },
-    { key: "statistics", label: "Thống kê", icon: "monitoring", href: "statistics.html", adminOnly: true },
+    { key: "statistics", label: "Thống kê", icon: "monitoring", href: "statistics.html", level: "manager" },
     { section: "Bán vé & khách" },
     { key: "orders", label: "Đơn hàng & Hoàn tiền", icon: "shopping_bag", href: "orders.html" },
     { key: "tickets", label: "Vé điện tử", icon: "confirmation_number", href: "tickets.html" },
-    { key: "ticket-types", label: "Loại vé & Giá", icon: "sell", href: "ticket-types.html", adminOnly: true },
+    { key: "ticket-types", label: "Loại vé & Giá", icon: "sell", href: "ticket-types.html", level: "manager" },
     { key: "checkin", label: "Soát vé tại cổng", icon: "qr_code_scanner", href: "checkin.html" },
     { key: "visitors", label: "Đoàn khách", icon: "groups", href: "visitors.html" },
     { section: "Bảo tàng & sự kiện" },
-    { key: "museums", label: "Bảo tàng", icon: "museum", href: "museum-management.html", adminOnly: true },
-    { key: "timeslots", label: "Khung giờ & Sức chứa", icon: "schedule", href: "time-slots.html" },
-    { key: "events", label: "Sự kiện", icon: "event", href: "events.html" },
+    { key: "museums", label: "Bảo tàng", icon: "museum", href: "museum-management.html", level: "manager" },
+    { key: "timeslots", label: "Khung giờ & Sức chứa", icon: "schedule", href: "time-slots.html", level: "manager" },
+    { key: "events", label: "Sự kiện", icon: "event", href: "events.html", level: "manager" },
     { key: "event-checkin", label: "Điểm danh sự kiện", icon: "how_to_reg", href: "event-checkin.html" },
     { section: "Khảo sát" },
-    { key: "surveys", label: "Kết quả khảo sát", icon: "reviews", href: "surveys.html" },
-    { key: "survey-builder", label: "Soạn khảo sát", icon: "edit_note", href: "survey-builder.html", adminOnly: true },
+    { key: "surveys", label: "Kết quả khảo sát", icon: "reviews", href: "surveys.html", level: "manager" },
+    { key: "survey-builder", label: "Soạn khảo sát", icon: "edit_note", href: "survey-builder.html", level: "manager" },
     { section: "Hệ thống" },
-    { key: "staff", label: "Cán bộ & Phân quyền", icon: "shield_person", href: "staff.html", adminOnly: true },
-    { key: "settings", label: "Cài đặt", icon: "settings", href: "settings.html", adminOnly: true },
+    { key: "staff", label: "Cán bộ & Phân quyền", icon: "shield_person", href: "staff.html", level: "admin" },
+    { key: "settings", label: "Cài đặt", icon: "settings", href: "settings.html", level: "manager" },
   ],
 });
 Object.assign(window.APP_CONFIG.ROUTES, {

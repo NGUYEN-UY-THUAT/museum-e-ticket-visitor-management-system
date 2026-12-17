@@ -11,7 +11,7 @@
   const typeName = (id) => types.find((t) => t.id === Number(id))?.name || "—";
 
   $("statusFilter").insertAdjacentHTML("beforeend", Object.entries(S).map(([k, v]) => `<option value="${k}">${v.label}</option>`).join(""));
-  if (!AuthService.isAdmin()) $("typesLink").remove();
+  if (!AuthService.isManager()) $("typesLink").remove();
 
   function renderStats() {
     const today = Format.isoDate();

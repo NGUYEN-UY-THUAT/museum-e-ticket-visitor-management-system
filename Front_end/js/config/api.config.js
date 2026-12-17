@@ -36,6 +36,19 @@ window.API_CONFIG = {
     STAFF_TICKETS: "/staff/tickets", // GET ?status=&date=&keyword= ; POST bán vé tại quầy ; POST /:code/pay | /:code/change | /:code/cancel
     STAFF_CHECKINS: "/staff/checkins", // POST {code, gate} quét QR -> {ok, result, message, ticket} ; GET ?date=&gate=&result=
     STAFF_GROUPS: "/staff/groups", // GET ?status=&date=&keyword= ; PUT /:id ; POST /:id/approve | /:id/reject {reason} | /:id/checkin
+    STAFF_EVENT_REGISTRATIONS: "/staff/event-registrations", // GET ?event_id=&keyword= ; POST /:id/undo-checkin
+    STAFF_EVENT_CHECKINS: "/staff/event-checkins", // POST {code, event_id} -> {ok, result, message, registration}
+    // Khu quản lý (token cán bộ vai trò manager hoặc admin; /manager/users chỉ admin) — Back_end/MANAGER_API.md
+    MANAGER_MUSEUMS: "/manager/museums",
+    MANAGER_TICKET_TYPES: "/manager/ticket-types",
+    MANAGER_TIME_SLOTS: "/manager/time-slots",
+    MANAGER_EVENTS: "/manager/events",
+    MANAGER_REGISTRATIONS: "/manager/event-registrations",
+    MANAGER_STATISTICS: "/manager/statistics",
+    MANAGER_SURVEYS: "/manager/surveys",
+    MANAGER_SURVEY_CONFIG: "/manager/survey-config",
+    MANAGER_SETTINGS: "/manager/settings",
+    MANAGER_USERS: "/manager/users",
     STAFF_TICKET_REQUESTS: "/staff/ticket-requests", // GET ?status=&type= ; POST /:id/approve | /:id/reject {reason}
   },
 };

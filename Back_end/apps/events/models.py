@@ -36,6 +36,7 @@ class EventRegistration(models.Model):
     phone = models.CharField(max_length=20, blank=True, default="")
     attendees = models.PositiveIntegerField(default=1)
     checked_in = models.BooleanField(default=False)
+    checked_in_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(default=timezone.now)
 
     class Meta:

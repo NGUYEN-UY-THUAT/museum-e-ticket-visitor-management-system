@@ -103,7 +103,7 @@
   $("addBtn").addEventListener("click", () => openForm());
 
   async function load() {
-    events = (await EventService.list()).sort((a, b) => ORDER[a.status] - ORDER[b.status] || String(a.start_time).localeCompare(String(b.start_time)));
+    events = (await EventService.adminList()).sort((a, b) => ORDER[a.status] - ORDER[b.status] || String(a.start_time).localeCompare(String(b.start_time)));
     render();
   }
   load().catch((e) => Notify.error(e.message));

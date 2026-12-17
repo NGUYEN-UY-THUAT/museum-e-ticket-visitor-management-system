@@ -66,7 +66,7 @@
   $("addBtn").addEventListener("click", () => openForm());
 
   async function load() {
-    [types, tickets] = await Promise.all([TicketService.types(), TicketService.list()]);
+    [types, tickets] = await Promise.all([TicketService.adminTypes(), TicketService.list()]);
     render();
   }
   load().catch((err) => Notify.error(err.message));

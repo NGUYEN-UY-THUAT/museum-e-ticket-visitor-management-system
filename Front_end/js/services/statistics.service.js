@@ -1,7 +1,7 @@
 window.StatisticsService = {
-  /** Tổng hợp số liệu. Backend thật nên có API /statistics trả về cùng cấu trúc */
+  /** Tổng hợp số liệu. USE_MOCK = false: GET /manager/statistics?from=&to= trả về cùng cấu trúc */
   async overview(from, to) {
-    if (!API_CONFIG.USE_MOCK) return ApiService.get(API_CONFIG.ENDPOINTS.STATISTICS, { from, to });
+    if (!API_CONFIG.USE_MOCK) return ApiService.get(API_CONFIG.ENDPOINTS.MANAGER_STATISTICS, { from, to });
     const [tickets, types, events, groups, surveys] = await Promise.all([TicketService.list(), TicketService.types(), EventService.list(), VisitorService.list(), SurveyService.list()]);
     const inRange = (t) => (!from || t.visit_date >= from) && (!to || t.visit_date <= to);
     const valid = tickets.filter((t) => inRange(t) && ["paid", "used"].includes(t.status));

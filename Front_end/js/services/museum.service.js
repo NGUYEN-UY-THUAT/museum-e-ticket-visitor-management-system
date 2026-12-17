@@ -77,19 +77,21 @@ window.MuseumService = (function () {
     /* ---------- Khu vực quản trị ---------- */
     /** Toàn bộ bảo tàng (không phân trang) */
     async adminList() {
-      if (!API_CONFIG.USE_MOCK) return ApiService.get(E(), { all: 1 });
+      if (!API_CONFIG.USE_MOCK) return ApiService.get(API_CONFIG.ENDPOINTS.MANAGER_MUSEUMS);
       await delay(120);
       return [...source()].sort((a, b) => a.id - b.id);
     },
     /** Thêm hoặc sửa bảo tàng */
     async save(m) {
-      if (!API_CONFIG.USE_MOCK) return m.id ? ApiService.put(`${E()}/${m.id}`, m) : ApiService.post(E(), m);
+      const M = API_CONFIG.ENDPOINTS.MANAGER_MUSEUMS;
+      if (!API_CONFIG.USE_MOCK) return m.id ? ApiService.put(`${M}/${m.id}`, m) : ApiService.post(M, m);
       source();
       return m.id ? ApiService.put(`${E()}/${m.id}`, m) : ApiService.post(E(), { rating: 0, review_count: 0, status: "open", ...m });
     },
     /** Mở cửa / tạm đóng cửa (tạm đóng thì khách không đặt vé được) */
     setStatus(id, status) {
-      if (API_CONFIG.USE_MOCK) source();
+      if (!API_CONFIG.USE_MOCK) return ApiService.put(`${API_CONFIG.ENDPOINTS.MANAGER_MUSEUMS}/${id}`, { status });
+      source();
       return ApiService.put(`${E()}/${id}`, { status });
     },
 
