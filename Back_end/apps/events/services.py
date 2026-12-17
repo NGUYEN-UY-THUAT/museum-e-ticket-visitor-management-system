@@ -13,7 +13,10 @@ registrations = Repository("event_registrations")
 
 
 def _dt(value):
-    return timezone.make_aware(datetime.fromisoformat(value)) if value else None
+    if not value:
+        return None
+    dt = value if isinstance(value, datetime) else datetime.fromisoformat(value)
+    return timezone.make_aware(dt) if timezone.is_naive(dt) else dt
 
 
 def present(e):
@@ -21,7 +24,7 @@ def present(e):
     if e["status"] != "cancelled":
         now = timezone.now()
         start, end = _dt(e["start_time"]), _dt(e["end_time"])
-        e["status"] = "finished" if end and now > end else ("ongoing" if start and now >= start else "upcoming")
+        e["status"] = "finished" if end and now >= end else ("ongoing" if start and now >= start else "upcoming")
     e["remaining"] = max(0, e["capacity"] - e["registered"])
     return e
 
@@ -75,13 +78,13 @@ def find_registration(code):
 
 def cancel_registration(code, email):
     """Khách hủy đăng ký (cần đúng email đã đăng ký), trả lại chỗ."""
-    reg = find_registration(code)
-    if reg["email"] != email.strip().lower():
-        raise BusinessError("Email không khớp với mã đăng ký")
-    e = get_event(reg["event_id"])
-    if e["status"] != "upcoming":
-        raise BusinessError("Sự kiện đã diễn ra, không thể hủy")
     with events.atomic():
+        reg = find_registration(code)
+        if reg["email"] != email.strip().lower():
+            raise BusinessError("Email không khớp với mã đăng ký")
+        e = get_event(reg["event_id"])
+        if e["status"] != "upcoming":
+            raise BusinessError("Sự kiện đã diễn ra hoặc đã hủy, không thể hủy đăng ký")
         registrations.delete(reg["id"])
         events.update(e["id"], {"registered": max(0, e["registered"] - reg["attendees"])})
     return {"success": True}
