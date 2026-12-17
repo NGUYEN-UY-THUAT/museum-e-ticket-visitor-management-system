@@ -51,6 +51,7 @@ Chạy kiểm thử tự động: `python manage.py test` (93 test; với `DATA_
    python manage.py runserver
    ```
    `seed_data` chỉ nạp khi CSDL còn trống; muốn xóa hết và nạp lại thì chạy `python manage.py seed_data --reset`.
+   Không muốn chạy lệnh thì có thể import sẵn file `sql/museum_db_full.sql` (cấu trúc + dữ liệu mẫu) bằng phpMyAdmin, xem `sql/README.md`.
 5. Mở phpMyAdmin → `museum_db` sẽ thấy các bảng `museums`, `tickets`, `events`... Đặt vé trên web xong bấm lại bảng `tickets` là thấy vé mới.
 
 Lưu ý:
