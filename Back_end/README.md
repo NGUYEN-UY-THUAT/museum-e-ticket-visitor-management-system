@@ -83,7 +83,7 @@ Các bảng (tên bảng trùng tên dùng trong `Repository("...")` và ERD `um
 Mã vé, email, số điện thoại dùng bảng mã `utf8mb4_bin` (phân biệt hoa thường, có dấu) để tra cứu chính xác.
 Django còn tạo vài bảng hệ thống (`django_migrations`, `auth_*`, `django_content_type`), không cần quan tâm.
 
-**Nối với frontend:** trong `Front_end/js/config/api.config.js` đổi `USE_MOCK: true` thành `USE_MOCK: false`
+**Nối với frontend:** `Front_end/js/config/api.config.js` để sẵn `USE_MOCK: false`
 (`BASE_URL` đã là `http://localhost:8000/api`). Mở frontend bằng Live Server (cổng 5500).
 
 Dữ liệu mẫu (kể cả tài khoản khách để thử) nằm trong `apps/core/seed/data.py`. Email (OTP, vé) chưa cấu hình SMTP thì in ra cửa sổ terminal đang chạy server.

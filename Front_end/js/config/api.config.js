@@ -2,8 +2,9 @@
 window.API_CONFIG = {
   BASE_URL: "http://localhost:8000/api",
   TIMEOUT: 15000,
-  // true: dùng dữ liệu giả lưu trong localStorage để chạy thử khi chưa có backend
-  USE_MOCK: true,
+  // false: gọi backend Django (chạy `python manage.py runserver` trong Back_end trước khi mở web)
+  // true : dùng dữ liệu giả lưu trong localStorage để chạy thử giao diện khi không có backend
+  USE_MOCK: false,
   ENDPOINTS: {
     LOGIN: "/auth/login",
     ME: "/auth/me",

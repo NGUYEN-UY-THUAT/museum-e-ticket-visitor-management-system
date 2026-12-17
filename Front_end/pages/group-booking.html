@@ -177,7 +177,7 @@
             Vui lòng điền thông tin chi tiết dưới đây. Chuyên viên quản lý đoàn của Cổng Di sản sẽ liên hệ xác nhận và gửi bản dự thảo hợp đồng trong vòng 02 giờ làm việc.
           </p>
 </div>
-<form class="space-y-12" onsubmit="event.preventDefault(); document.getElementById('success-modal').classList.remove('hidden');">
+<form class="space-y-12" id="gbForm" novalidate>
 <!-- Step 1: Organization & Representative Info -->
 <div class="space-y-6">
 <div class="flex items-center gap-3 pb-3">
@@ -187,27 +187,27 @@
 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
 <div class="lg:col-span-2 space-y-2">
 <label class="block font-label-md text-label-md text-primary font-semibold">Tên trường học / Doanh nghiệp / Tổ chức lữ hành <span class="text-error">*</span></label>
-<input class="w-full px-4 py-3 rounded-xl bg-surface-container-lowest text-on-surface font-body-md text-body-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary" placeholder="Ví dụ: Trường THPT Chuyên Hà Nội - Amsterdam" required type="text">
+<input class="w-full px-4 py-3 rounded-xl bg-surface-container-lowest text-on-surface font-body-md text-body-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary" placeholder="Ví dụ: Trường THPT Chuyên Hà Nội - Amsterdam" required type="text" id="gbGroup">
 </div>
 <div class="space-y-2">
 <label class="block font-label-md text-label-md text-primary font-semibold">Mã số thuế (nếu cần xuất VAT)</label>
-<input class="w-full px-4 py-3 rounded-xl bg-surface-container-lowest text-on-surface font-body-md text-body-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary" placeholder="0100109106" type="text">
+<input class="w-full px-4 py-3 rounded-xl bg-surface-container-lowest text-on-surface font-body-md text-body-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary" placeholder="0100109106" type="text" id="gbTax">
 </div>
 <div class="space-y-2">
 <label class="block font-label-md text-label-md text-primary font-semibold">Họ và tên người đại diện đoàn <span class="text-error">*</span></label>
-<input class="w-full px-4 py-3 rounded-xl bg-surface-container-lowest text-on-surface font-body-md text-body-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary" placeholder="Thầy / Cô / Ông / Bà..." required type="text">
+<input class="w-full px-4 py-3 rounded-xl bg-surface-container-lowest text-on-surface font-body-md text-body-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary" placeholder="Thầy / Cô / Ông / Bà..." required type="text" id="gbLeader">
 </div>
 <div class="space-y-2">
-<label class="block font-label-md text-label-md text-primary font-semibold">Chức vụ trong tổ chức <span class="text-error">*</span></label>
-<input class="w-full px-4 py-3 rounded-xl bg-surface-container-lowest text-on-surface font-body-md text-body-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary" placeholder="Trưởng đoàn / Giáo viên chủ nhiệm / Điều hành tour" required type="text">
+<label class="block font-label-md text-label-md text-primary font-semibold">Chức vụ trong tổ chức</label>
+<input class="w-full px-4 py-3 rounded-xl bg-surface-container-lowest text-on-surface font-body-md text-body-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary" placeholder="Trưởng đoàn / Giáo viên chủ nhiệm / Điều hành tour" type="text" id="gbRole">
 </div>
 <div class="space-y-2">
 <label class="block font-label-md text-label-md text-primary font-semibold">Số điện thoại liên hệ (có Zalo) <span class="text-error">*</span></label>
-<input class="w-full px-4 py-3 rounded-xl bg-surface-container-lowest text-on-surface font-body-md text-body-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary" placeholder="0912 345 678" required type="tel">
+<input class="w-full px-4 py-3 rounded-xl bg-surface-container-lowest text-on-surface font-body-md text-body-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary" placeholder="0912 345 678" required type="tel" id="gbPhone">
 </div>
 <div class="lg:col-span-3 space-y-2">
 <label class="block font-label-md text-label-md text-primary font-semibold">Địa chỉ Email tiếp nhận công văn & Vé điện tử <span class="text-error">*</span></label>
-<input class="w-full px-4 py-3 rounded-xl bg-surface-container-lowest text-on-surface font-body-md text-body-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary" placeholder="bgh@amsterdam.edu.vn hoặc contact@tourcompany.vn" required type="email">
+<input class="w-full px-4 py-3 rounded-xl bg-surface-container-lowest text-on-surface font-body-md text-body-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary" placeholder="bgh@amsterdam.edu.vn hoặc contact@tourcompany.vn" required type="email" id="gbEmail">
 </div>
 </div>
 </div>
@@ -220,42 +220,25 @@
 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
 <div class="lg:col-span-2 space-y-2">
 <label class="block font-label-md text-label-md text-primary font-semibold">Bảo tàng tiếp đón mong muốn <span class="text-error">*</span></label>
-<select class="w-full px-4 py-3 rounded-xl bg-surface-container-lowest text-on-surface font-body-md text-body-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary" required>
-<option value="vnnhm">Bảo tàng Lịch sử Quốc gia (01 Tràng Tiền & 25 Tông Đản, Hà Nội)</option>
-<option value="vnfam">Bảo tàng Mỹ thuật Việt Nam (66 Nguyễn Thái Học, Hà Nội)</option>
-<option value="vne">Bảo tàng Dân tộc học Việt Nam (Nguyễn Văn Huyên, Cầu Giấy)</option>
-<option value="hcm-history">Bảo tàng Lịch sử TP. Hồ Chí Minh (Số 2 Nguyễn Bỉnh Khiêm, Q.1)</option>
-<option value="war-remnants">Bảo tàng Chứng tích Chiến tranh (28 Võ Văn Tần, Q.3, TP.HCM)</option>
-<option value="cham">Bảo tàng Điêu khắc Chăm Đà Nẵng (Số 02 đường 2/9, Đà Nẵng)</option>
-</select>
+<select class="w-full px-4 py-3 rounded-xl bg-surface-container-lowest text-on-surface font-body-md text-body-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary" required id="gbMuseum"></select>
 </div>
 <div class="space-y-2">
 <label class="block font-label-md text-label-md text-primary font-semibold">Ngày dự kiến tham quan <span class="text-error">*</span></label>
-<input class="w-full px-4 py-3 rounded-xl bg-surface-container-lowest text-on-surface font-body-md text-body-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary" required type="date" value="2025-04-18">
+<input class="w-full px-4 py-3 rounded-xl bg-surface-container-lowest text-on-surface font-body-md text-body-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary" required type="date" id="gbDate">
 </div>
 <div class="space-y-2">
 <label class="block font-label-md text-label-md text-primary font-semibold">Khung giờ tiếp đón ưu tiên <span class="text-error">*</span></label>
-<select class="w-full px-4 py-3 rounded-xl bg-surface-container-lowest text-on-surface font-body-md text-body-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary" required>
-<option>Buổi sáng: 08:30 - 10:00 (Khuyến nghị cho trường học)</option>
-<option>Buổi sáng: 10:00 - 11:30</option>
-<option>Buổi chiều: 13:30 - 15:00</option>
-<option>Buổi chiều: 15:00 - 16:30</option>
-<option>Phiên chuyên đề đêm: 18:30 - 20:30 (Tour Đêm Di Sản)</option>
-</select>
+<select class="w-full px-4 py-3 rounded-xl bg-surface-container-lowest text-on-surface font-body-md text-body-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary" required id="gbSlot"></select>
 </div>
 <div class="lg:col-span-2 space-y-2">
 <label class="block font-label-md text-label-md text-primary font-semibold">Tổng số lượng thành viên dự kiến <span class="text-error">*</span></label>
 <div class="relative">
-<input class="w-full pl-4 pr-32 py-3 rounded-xl bg-surface-container-lowest text-on-surface font-body-md text-body-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary" id="total-visitor-input" min="20" oninput="updateDiscountHint(this.value)" required type="number" value="45">
+<input class="w-full pl-4 pr-32 py-3 rounded-xl bg-surface-container-lowest text-on-surface font-body-md text-body-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary" id="total-visitor-input" min="15" max="200" required type="number" placeholder="Ví dụ: 45">
 <div class="absolute right-3 top-1/2 -translate-y-1/2">
-<span class="px-3 py-1 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm font-semibold" id="discount-badge">
-                      Chiết khấu 20%
-                    </span>
+<span class="px-3 py-1 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm font-semibold" id="discount-badge">Ưu đãi đoàn</span>
 </div>
 </div>
-<p class="font-label-sm text-label-sm text-secondary font-medium" id="discount-note">
-                  Đoàn 45 khách: Hưởng mức chiết khấu 20% trên tổng giá vé chuẩn và miễn phí 01 HDV.
-                </p>
+<p class="font-label-sm text-label-sm text-secondary font-medium" id="discount-note">Đoàn từ 15 đến 200 khách. Mức ưu đãi chính thức được cán bộ bảo tàng xác nhận khi duyệt hồ sơ.</p>
 </div>
 </div>
 <!-- Group Composition Breakdown -->
@@ -266,21 +249,21 @@
 <label class="block font-label-sm text-label-sm text-on-surface-variant font-medium">Học sinh / Sinh viên (người)</label>
 <div class="flex items-center gap-2">
 <span class="material-symbols-outlined text-[20px] text-secondary">school</span>
-<input class="w-full px-3 py-2 rounded-lg bg-surface-container-lowest text-on-surface font-body-md text-body-md shadow-sm focus:outline-none" min="0" type="number" value="40">
+<input class="w-full px-3 py-2 rounded-lg bg-surface-container-lowest text-on-surface font-body-md text-body-md shadow-sm focus:outline-none" min="0" type="number" id="gbStudents" placeholder="0">
 </div>
 </div>
 <div class="space-y-1.5">
 <label class="block font-label-sm text-label-sm text-on-surface-variant font-medium">Giáo viên / Người lớn giám sát</label>
 <div class="flex items-center gap-2">
 <span class="material-symbols-outlined text-[20px] text-primary">person</span>
-<input class="w-full px-3 py-2 rounded-lg bg-surface-container-lowest text-on-surface font-body-md text-body-md shadow-sm focus:outline-none" min="1" type="number" value="5">
+<input class="w-full px-3 py-2 rounded-lg bg-surface-container-lowest text-on-surface font-body-md text-body-md shadow-sm focus:outline-none" min="0" type="number" id="gbAdults" placeholder="0">
 </div>
 </div>
 <div class="space-y-1.5">
 <label class="block font-label-sm text-label-sm text-on-surface-variant font-medium">Khách quốc tế (Cần tiếng Anh/Pháp)</label>
 <div class="flex items-center gap-2">
 <span class="material-symbols-outlined text-[20px] text-primary-container">translate</span>
-<input class="w-full px-3 py-2 rounded-lg bg-surface-container-lowest text-on-surface font-body-md text-body-md shadow-sm focus:outline-none" min="0" type="number" value="0">
+<input class="w-full px-3 py-2 rounded-lg bg-surface-container-lowest text-on-surface font-body-md text-body-md shadow-sm focus:outline-none" min="0" type="number" id="gbForeign" placeholder="0">
 </div>
 </div>
 </div>
@@ -296,28 +279,28 @@
 <label class="block font-label-md text-label-md text-primary font-semibold">Tùy chọn dịch vụ nâng cao (Tích chọn nhu cầu)</label>
 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
 <label class="flex items-start gap-3.5 p-4 rounded-xl bg-surface-container-low hover:bg-surface-container transition-colors cursor-pointer">
-<input checked class="mt-1 w-5 h-5 rounded accent-primary" type="checkbox">
+<input checked class="mt-1 w-5 h-5 rounded accent-primary" type="checkbox" id="gbGuide">
 <div>
-<span class="block font-title-md text-title-md text-primary font-semibold">Đặt phòng hội thảo / Giảng đường di sản</span>
-<span class="block font-body-sm text-body-sm text-on-surface-variant">Phục vụ buổi sinh hoạt chuyên đề, chiếu phim tư liệu có máy chiếu chất lượng cao.</span>
+<span class="block font-title-md text-title-md text-primary font-semibold">Cần thuyết minh viên đi cùng đoàn</span>
+<span class="block font-body-sm text-body-sm text-on-surface-variant">Bảo tàng bố trí thuyết minh viên theo lịch của đoàn (miễn phí 01 người).</span>
 </div>
 </label>
 <label class="flex items-start gap-3.5 p-4 rounded-xl bg-surface-container-low hover:bg-surface-container transition-colors cursor-pointer">
-<input checked class="mt-1 w-5 h-5 rounded accent-primary" type="checkbox">
+<input class="mt-1 w-5 h-5 rounded accent-primary" type="checkbox" data-service="Workshop trải nghiệm thủ công truyền thống">
 <div>
 <span class="block font-title-md text-title-md text-primary font-semibold">Workshop trải nghiệm thủ công truyền thống</span>
 <span class="block font-body-sm text-body-sm text-on-surface-variant">Thực hành in tranh Đông Hồ, dập hoa văn gốm thời Lý - Trần (kèm thành phẩm mang về).</span>
 </div>
 </label>
 <label class="flex items-start gap-3.5 p-4 rounded-xl bg-surface-container-low hover:bg-surface-container transition-colors cursor-pointer">
-<input class="mt-1 w-5 h-5 rounded accent-primary" type="checkbox">
+<input class="mt-1 w-5 h-5 rounded accent-primary" type="checkbox" data-service="Thuê tai nghe thuyết minh">
 <div>
 <span class="block font-title-md text-title-md text-primary font-semibold">Thuê thiết bị tai nghe thuyết minh không dây</span>
 <span class="block font-body-sm text-body-sm text-on-surface-variant">Đảm bảo âm thanh rõ nét trong không gian lớn mà không gây ồn đến các đoàn xung quanh.</span>
 </div>
 </label>
 <label class="flex items-start gap-3.5 p-4 rounded-xl bg-surface-container-low hover:bg-surface-container transition-colors cursor-pointer">
-<input class="mt-1 w-5 h-5 rounded accent-primary" type="checkbox">
+<input class="mt-1 w-5 h-5 rounded accent-primary" type="checkbox" data-service="Tiệc trà nhẹ / nước uống">
 <div>
 <span class="block font-title-md text-title-md text-primary font-semibold">Tiệc trà nhẹ / Nước uống giải khát khuôn viên</span>
 <span class="block font-body-sm text-body-sm text-on-surface-variant">Bố trí khu vực sảnh giải lao riêng, trà sen di sản và bánh truyền thống.</span>
@@ -325,36 +308,21 @@
 </label>
 </div>
 </div>
-<!-- Drag & Drop File Upload -->
-<div class="space-y-2">
-<label class="block font-label-md text-label-md text-primary font-semibold">Tải lên danh sách đoàn viên (Khuyến khích để xuất vé nhanh)</label>
-<div class="p-8 rounded-2xl bg-surface-container-low text-center hover:bg-surface-container transition-all cursor-pointer flex flex-col items-center justify-center" id="drop-zone">
-<div class="w-12 h-12 rounded-full bg-secondary-fixed/50 flex items-center justify-center text-secondary mb-3">
-<span class="material-symbols-outlined text-[28px]">cloud_upload</span>
-</div>
-<p class="font-title-md text-title-md text-primary font-semibold">Kéo thả file danh sách hoặc nhấn để chọn tập tin</p>
-<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">Định dạng hỗ trợ: <strong class="text-primary font-semibold">.xlsx, .xls, .docx</strong> (Dưới 10MB)</p>
-<div class="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-surface-container-lowest text-primary font-label-md text-label-md shadow-sm hover:bg-surface">
-<span class="material-symbols-outlined text-[16px] text-secondary">file_download</span>
-<span>Tải file Excel mẫu danh sách đoàn (.xlsx)</span>
-</div>
-</div>
-</div>
 <!-- Notes -->
 <div class="space-y-2">
 <label class="block font-label-md text-label-md text-primary font-semibold">Ghi chú hoặc yêu cầu đặc biệt dành cho Ban Quản Lý</label>
-<textarea class="w-full px-4 py-3 rounded-xl bg-surface-container-lowest text-on-surface font-body-md text-body-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary" placeholder="Ví dụ: Đoàn có 02 học sinh khiếm thị cần hỗ trợ lối đi riêng, mong muốn tiếp đón và gửi xe bus 45 chỗ tại cổng số 2..." rows="3"></textarea>
+<textarea class="w-full px-4 py-3 rounded-xl bg-surface-container-lowest text-on-surface font-body-md text-body-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary" placeholder="Ví dụ: Đoàn có 02 học sinh khiếm thị cần hỗ trợ lối đi riêng, mong muốn tiếp đón và gửi xe bus 45 chỗ tại cổng số 2..." id="gbNote" rows="3"></textarea>
 </div>
 </div>
 <!-- Submit CTA Card -->
 <div class="p-6 rounded-2xl bg-primary text-on-primary flex flex-col md:flex-row items-center justify-between gap-6 shadow-lg">
 <div class="space-y-1">
-<h4 class="font-title-md text-title-md text-surface-bright font-bold">Cam kết phản hồi trong 02 giờ làm việc</h4>
-<p class="font-body-sm text-body-sm text-surface-container-high">Bảo mật thông tin pháp nhân và miễn phí 100% chi phí lập hồ sơ thẩm định ban đầu.</p>
+<h4 class="font-title-md text-title-md text-surface-bright font-bold">Cán bộ bảo tàng liên hệ xác nhận trong 1 ngày làm việc</h4>
+<p class="font-body-sm text-body-sm text-surface-container-high">Đoàn cần đăng ký trước ngày tham quan ít nhất 2 ngày. Hồ sơ miễn phí, chỉ thanh toán khi được duyệt.</p>
 </div>
-<button class="w-full md:w-auto px-8 py-4 rounded-xl bg-secondary-fixed text-on-secondary-fixed font-title-md text-title-md font-bold hover:bg-secondary-fixed-dim transition-all shadow-md flex items-center justify-center gap-3 shrink-0" type="submit">
+<button class="w-full md:w-auto px-8 py-4 rounded-xl bg-secondary-fixed text-on-secondary-fixed font-title-md text-title-md font-bold hover:bg-secondary-fixed-dim transition-all shadow-md flex items-center justify-center gap-3 shrink-0" type="submit" id="gbSubmit">
 <span class="material-symbols-outlined text-[22px]">send</span>
-<span>Gửi Yêu Cầu Đặt Vé Đoàn</span>
+<span id="gbSubmitText">Gửi Yêu Cầu Đặt Vé Đoàn</span>
 </button>
 </div>
 </form>
@@ -421,58 +389,19 @@
 <span class="mt-4 text-on-surface-variant font-label-sm text-label-sm">Tại cổng soát vé</span>
 </div>
 </div>
-<!-- Sample Active Request Ticket Card -->
-<div class="bg-surface-container-lowest rounded-3xl p-6 lg:p-8 shadow-lg">
-<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 pb-6">
-<div class="flex items-start sm:items-center gap-4">
-<div class="w-16 h-16 rounded-2xl bg-primary-container text-secondary-fixed flex items-center justify-center shrink-0 shadow-sm">
-<span class="material-symbols-outlined text-[36px]">account_balance</span>
+<!-- Tra cứu hồ sơ đoàn theo số điện thoại hoặc email -->
+<div class="bg-surface-container-lowest rounded-3xl p-6 lg:p-8 shadow-lg space-y-6" id="gbLookup">
+<form class="flex flex-col md:flex-row md:items-end gap-4" id="gbLookupForm">
+<div class="flex-1 space-y-2">
+<label class="block font-label-md text-label-md text-primary font-semibold" for="gbLookupInput">Tra cứu hồ sơ đoàn</label>
+<input class="w-full px-4 py-3 rounded-xl bg-surface-container-low text-on-surface font-body-md text-body-md focus:outline-none focus:ring-2 focus:ring-primary" id="gbLookupInput" placeholder="Nhập số điện thoại hoặc email đã đăng ký" type="text">
 </div>
-<div class="space-y-1">
-<div class="flex flex-wrap items-center gap-2.5">
-<span class="font-headline-sm text-headline-sm text-primary font-bold">Mã hồ sơ: #GRP-EDU-8819</span>
-<span class="px-3 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm font-semibold">
-                Đã duyệt báo giá - Chờ thanh toán
-              </span>
-</div>
-<p class="font-body-md text-body-md text-on-surface font-semibold">
-              Trường THPT Chuyên Hà Nội - Amsterdam • Khối Lớp 10 Chuyên Sử & Địa
-            </p>
-<p class="font-body-sm text-body-sm text-on-surface-variant">
-              Điểm đến: <strong class="text-primary">Bảo tàng Lịch sử Quốc gia</strong> (Tràng Tiền, Hà Nội)
-            </p>
-</div>
-</div>
-<div class="flex flex-wrap items-center gap-3">
-<button class="px-5 py-2.5 rounded-xl bg-surface-container-high text-primary hover:bg-surface-container-highest transition-colors font-label-md text-label-md flex items-center gap-2">
-<span class="material-symbols-outlined text-[18px]">download</span>
-<span>Tải dự thảo Hợp đồng & Báo giá (.PDF)</span>
+<button class="px-6 py-3 rounded-xl bg-primary text-on-primary hover:bg-primary-container transition-colors font-label-lg text-label-lg flex items-center justify-center gap-2 shadow-sm" type="submit">
+<span class="material-symbols-outlined text-[18px] text-secondary-fixed">search</span>
+<span>Tra cứu</span>
 </button>
-<button class="px-5 py-2.5 rounded-xl bg-primary text-on-primary hover:bg-primary-container transition-colors font-label-md text-label-md flex items-center gap-2 shadow-sm">
-<span class="material-symbols-outlined text-[18px] text-secondary-fixed">credit_card</span>
-<span>Xác nhận & Thanh toán 50%</span>
-</button>
-</div>
-</div>
-<!-- Quick Inspection Grid of the Sample Record -->
-<div class="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-6 bg-surface-container-low rounded-2xl p-4">
-<div>
-<span class="block font-label-sm text-label-sm text-on-surface-variant">Ngày & Khung giờ</span>
-<span class="block font-body-sm text-body-sm text-primary font-semibold mt-0.5">18/04/2025 • 08:30 - 10:30</span>
-</div>
-<div>
-<span class="block font-label-sm text-label-sm text-on-surface-variant">Quy mô đoàn</span>
-<span class="block font-body-sm text-body-sm text-primary font-semibold mt-0.5">85 Học sinh + 5 Giáo viên</span>
-</div>
-<div>
-<span class="block font-label-sm text-label-sm text-on-surface-variant">Chiết khấu phê duyệt</span>
-<span class="block font-body-sm text-body-sm text-secondary font-semibold mt-0.5">Giảm 20% + Miễn phí 02 HDV</span>
-</div>
-<div>
-<span class="block font-label-sm text-label-sm text-on-surface-variant">Người phụ trách Bảo tàng</span>
-<span class="block font-body-sm text-body-sm text-primary font-semibold mt-0.5">Vũ Hoàng Long (Ban GD Di sản)</span>
-</div>
-</div>
+</form>
+<div class="space-y-4" id="gbResults"></div>
 </div>
 </section>
 <!-- Interactive Submission Success Modal (Hidden by default) -->
@@ -484,7 +413,7 @@
 <div class="space-y-2">
 <h3 class="font-headline-sm text-headline-sm text-primary font-bold">Hồ Sơ Đặt Đoàn Đã Được Ghi Nhận</h3>
 <p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
-          Mã số đoàn của bạn: <strong class="text-primary font-bold">#GRP-EDU-9942</strong>. Bản tóm tắt và dự toán chiết khấu sơ bộ đã được gửi tới email của người đại diện.
+          Mã hồ sơ đoàn: <strong class="text-primary font-bold" id="gbCode"></strong>. Email xác nhận đã được gửi tới <strong class="text-primary" id="gbCodeEmail"></strong>. Bạn có thể tra cứu tình trạng duyệt ở mục bên dưới.
         </p>
 </div>
 <div class="p-4 rounded-xl bg-surface-container-low text-left space-y-1 font-body-sm text-body-sm text-on-surface">
@@ -494,7 +423,7 @@
 </div>
 <p class="pl-6 text-on-surface-variant">Hotline ưu tiên tiếp đón đoàn: <strong>1900 8899 (Nhánh 2)</strong></p>
 </div>
-<button class="w-full py-3.5 rounded-xl bg-primary text-on-primary font-label-lg text-label-lg hover:bg-primary-container transition-all" onclick="document.getElementById('success-modal').classList.add('hidden')">
+<button class="w-full py-3.5 rounded-xl bg-primary text-on-primary font-label-lg text-label-lg hover:bg-primary-container transition-all" id="gbClose" type="button">
         Đóng & Tiếp tục theo dõi
       </button>
 </div>
@@ -513,6 +442,10 @@
   <script src="../js/services/api.service.js"></script>
   <script src="../js/services/auth.service.js"></script>
   <script src="../js/services/customer.service.js"></script>
+  <script src="../js/utils/validation.js"></script>
+  <script src="../js/services/mock/museum.mock.js"></script>
+  <script src="../js/services/museum.service.js"></script>
+  <script src="../js/services/booking.service.js"></script>
   <script src="../js/components/notification.js"></script>
   <script src="../js/components/public-navbar.js"></script>
   <script src="../js/components/footer.js"></script>
