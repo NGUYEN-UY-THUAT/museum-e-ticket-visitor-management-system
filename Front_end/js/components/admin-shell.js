@@ -1,14 +1,13 @@
 /* Khung trang quản trị kiểu mới (menu trái + thanh trên), dùng cho các trang quản trị giao diện Heritage.
    Dùng: <aside id="adminSidebar"></aside> ... <header id="adminTopbar"></header>
          const me = AdminShell.init("orders", { title: "Đơn hàng & Hoàn tiền" }); if (!me) return;
-   Chỉ tài khoản cán bộ (admin / staff) đã đăng nhập mới vào được; mục adminOnly chỉ quản trị viên thấy. */
+   Chỉ tài khoản cán bộ (admin / staff) đã đăng nhập mới vào được; mục có level chỉ vai trò tương ứng thấy. */
 window.AdminShell = (function () {
   const esc = (s) => Format.escape(s);
   const initials = (name) => String(name || "?").trim().split(/\s+/).slice(-2).map((w) => w[0]).join("").toUpperCase();
 
   function sidebar(key, user) {
-    const isAdmin = user.role === APP_CONFIG.ROLES.ADMIN;
-    const items = APP_CONFIG.ADMIN_MENU.filter((m) => m.section || isAdmin || !m.adminOnly);
+    const items = APP_CONFIG.ADMIN_MENU.filter((m) => m.section || AuthService.canAccess(m.level));
     // bỏ tiêu đề nhóm không còn mục nào
     const visible = items.filter((m, i) => !m.section || (items[i + 1] && !items[i + 1].section));
     return `
@@ -44,10 +43,9 @@ window.AdminShell = (function () {
   return {
     initials,
     /** Kiểm tra quyền + vẽ khung. Trả về người dùng hiện tại, hoặc null nếu đã chuyển hướng. */
-    init(key, { title = "", adminOnly } = {}) {
+    init(key, { title = "", level } = {}) {
       const item = APP_CONFIG.ADMIN_MENU.find((m) => m.key === key);
-      const needAdmin = adminOnly ?? !!item?.adminOnly;
-      if (!AuthService.requireAuth(needAdmin)) return null;
+      if (!AuthService.requireAuth(level ?? item?.level ?? false)) return null;
       const user = AuthService.user();
       const side = document.getElementById("adminSidebar");
       const top = document.getElementById("adminTopbar");

@@ -1,20 +1,20 @@
 /* staff.js — Cán bộ & Phân quyền (pages/staff.html), chỉ quản trị viên.
-   Vai trò theo biểu đồ lớp: admin | staff. Quyền cố định theo vai trò (APP_CONFIG.ROLE_PERMISSIONS). */
+   Vai trò: admin | manager | staff. Quyền cố định theo vai trò (APP_CONFIG.ROLE_PERMISSIONS). */
 (function () {
   const me = AdminShell.init("staff");
   if (!me) return;
   const $ = (id) => document.getElementById(id);
   const esc = (s) => Format.escape(s);
   const PAGE_SIZE = 8;
-  const ROLE_BADGE = { admin: { label: "Quản trị viên", badge: "info" }, staff: { label: "Cán bộ vận hành", badge: "muted" } };
+  const ROLE_BADGE = { admin: { label: "Quản trị viên", badge: "info" }, manager: { label: "Quản lý", badge: "warning" }, staff: { label: "Cán bộ vận hành", badge: "muted" } };
   const code = (u) => "CB-" + String(u.id).padStart(3, "0");
   let staff = [];
   let page = 1;
   let selectedId = null;
 
   $("permRows").innerHTML = APP_CONFIG.ROLE_PERMISSIONS.map((g) =>
-    `<tr class="perm-group"><td colspan="3">${esc(g.group)}</td></tr>` +
-    g.items.map((i) => `<tr><td>${esc(i.label)}</td>${[i.staff, i.admin].map((ok) => `<td class="text-center"><span class="material-symbols-outlined perm-${ok ? "yes" : "no"}">${ok ? "check_circle" : "remove"}</span></td>`).join("")}</tr>`).join("")
+    `<tr class="perm-group"><td colspan="4">${esc(g.group)}</td></tr>` +
+    g.items.map((i) => `<tr><td>${esc(i.label)}</td>${[i.staff, i.manager, i.admin].map((ok) => `<td class="text-center"><span class="material-symbols-outlined perm-${ok ? "yes" : "no"}">${ok ? "check_circle" : "remove"}</span></td>`).join("")}</tr>`).join("")
   ).join("");
 
   function renderStats() {
@@ -23,7 +23,7 @@
     $("stats").innerHTML =
       stat("Tổng cán bộ", "groups", staff.length, "Tài khoản đăng nhập trang quản trị") +
       stat("Đang hoạt động", "verified_user", active.length, `${staff.length - active.length} tài khoản đang bị khóa`, "adm-stat--ok") +
-      stat("Quản trị viên", "admin_panel_settings", staff.filter((u) => u.role === "admin").length, "Toàn quyền hệ thống") +
+      stat("Quản trị viên / Quản lý", "admin_panel_settings", staff.filter((u) => u.role !== "staff").length, `${staff.filter((u) => u.role === "admin").length} quản trị viên, ${staff.filter((u) => u.role === "manager").length} quản lý`) +
       stat("Cán bộ vận hành", "badge", staff.filter((u) => u.role === "staff").length, "Soát vé, đơn hàng, sự kiện");
   }
 
@@ -64,7 +64,7 @@
       </div>
       <form class="adm-panel__section flex flex-col gap-4" id="staffForm" novalidate>
         <div class="hh-field"><label class="hh-label" for="d_role">Vai trò</label>
-          <select class="hh-input" id="d_role" name="role" ${self ? "disabled" : ""}><option value="staff" ${u.role === "staff" ? "selected" : ""}>Cán bộ vận hành</option><option value="admin" ${u.role === "admin" ? "selected" : ""}>Quản trị viên</option></select>
+          <select class="hh-input" id="d_role" name="role" ${self ? "disabled" : ""}><option value="staff" ${u.role === "staff" ? "selected" : ""}>Cán bộ vận hành</option><option value="manager" ${u.role === "manager" ? "selected" : ""}>Quản lý</option><option value="admin" ${u.role === "admin" ? "selected" : ""}>Quản trị viên</option></select>
           ${self ? `<span class="hh-hint">Bạn không thể tự đổi vai trò hoặc khóa tài khoản của chính mình.</span>` : ""}</div>
         <div class="hh-field"><label class="hh-label" for="d_phone">Điện thoại</label><input class="hh-input" id="d_phone" name="phone" value="${esc(u.phone || "")}" /><span class="hh-error"></span></div>
         <button class="hh-btn hh-btn--primary hh-btn--block" type="submit" id="saveStaff"><span class="material-symbols-outlined">save</span> Lưu thay đổi</button>
@@ -104,7 +104,7 @@
       body: `<form class="adm-form" id="addForm" novalidate>
         <div class="hh-field span-2"><label class="hh-label" for="a_name">Họ và tên <span class="req">*</span></label><input class="hh-input" id="a_name" name="full_name" /><span class="hh-error"></span></div>
         <div class="hh-field"><label class="hh-label" for="a_user">Tên đăng nhập <span class="req">*</span></label><input class="hh-input" id="a_user" name="username" autocomplete="off" placeholder="vd: hoa.nguyen" /><span class="hh-error"></span></div>
-        <div class="hh-field"><label class="hh-label" for="a_role">Vai trò</label><select class="hh-input" id="a_role" name="role"><option value="staff">Cán bộ vận hành</option><option value="admin">Quản trị viên</option></select></div>
+        <div class="hh-field"><label class="hh-label" for="a_role">Vai trò</label><select class="hh-input" id="a_role" name="role"><option value="staff">Cán bộ vận hành</option><option value="manager">Quản lý</option><option value="admin">Quản trị viên</option></select></div>
         <div class="hh-field"><label class="hh-label" for="a_email">Email công vụ <span class="req">*</span></label><input class="hh-input" id="a_email" name="email" type="email" /><span class="hh-error"></span></div>
         <div class="hh-field"><label class="hh-label" for="a_phone">Điện thoại</label><input class="hh-input" id="a_phone" name="phone" type="tel" /><span class="hh-error"></span></div>
         <div class="hh-field span-2"><label class="hh-label" for="a_pw">Mật khẩu ban đầu <span class="req">*</span></label><input class="hh-input" id="a_pw" name="password" type="password" autocomplete="new-password" /><span class="hh-error"></span><span class="hh-hint">Ít nhất 6 ký tự. Cán bộ nên đổi mật khẩu ở lần đăng nhập đầu.</span></div>

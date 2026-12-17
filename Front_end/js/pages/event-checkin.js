@@ -63,36 +63,38 @@
   async function checkIn(r, via) {
     if (!r) return;
     if (r.checked_in) return showResult("warn", "Khách đã điểm danh trước đó", r, `Lúc ${timeOf(r.checked_in_at)}`);
+    return handleCode(r.code, via);
+  }
+
+  async function undo(r) {
+    if (!(await Modal.confirm(`Hủy điểm danh của ${r.full_name}?`, "Hoàn tác điểm danh"))) return;
     try {
-      await ApiService.put(`${API_CONFIG.ENDPOINTS.REGISTRATIONS}/${r.id}`, { checked_in: 1, checked_in_at: new Date().toISOString(), checked_in_by: AuthService.user()?.username || "" });
-      showResult("ok", "Điểm danh thành công", r, r.attendees > 1 ? `Đi cùng ${r.attendees - 1} người` : "");
-      if (via === "manual") Notify.success("Đã điểm danh " + r.full_name);
+      await EventService.undoCheckIn(r.id);
+      Notify.info("Đã hoàn tác điểm danh");
       await loadRegs();
     } catch (err) {
       Notify.error(err.message);
     }
   }
 
-  async function undo(r) {
-    if (!(await Modal.confirm(`Hủy điểm danh của ${r.full_name}?`, "Hoàn tác điểm danh"))) return;
-    await ApiService.put(`${API_CONFIG.ENDPOINTS.REGISTRATIONS}/${r.id}`, { checked_in: 0, checked_in_at: null });
-    Notify.info("Đã hoàn tác điểm danh");
-    await loadRegs();
-  }
-
-  /** Xử lý mã từ máy quét hoặc ô nhập: chỉ nhận mã thuộc sự kiện đang chọn */
-  async function handleCode(raw) {
+  /** Xử lý mã từ máy quét hoặc ô nhập: backend kiểm tra mã thuộc sự kiện đang chọn */
+  async function handleCode(raw, via = "scan") {
     const code = String(raw || "").trim().toUpperCase();
     if (!code) return;
-    const r = regs.find((x) => x.code.toUpperCase() === code);
-    if (r) return checkIn(r, "scan");
-    const all = await ApiService.get(API_CONFIG.ENDPOINTS.REGISTRATIONS);
-    const other = all.find((x) => x.code.toUpperCase() === code);
-    if (other) {
-      const ev = events.find((e) => String(e.id) === String(other.event_id));
-      return showResult("err", "Mã thuộc sự kiện khác", other, ev ? `Sự kiện: ${ev.title}` : "");
+    try {
+      const res = await EventService.checkIn(code, event.id);
+      const r = res.registration;
+      if (res.ok) {
+        showResult("ok", "Điểm danh thành công", r, r.attendees > 1 ? `Đi cùng ${r.attendees - 1} người` : "");
+        if (via === "manual") Notify.success("Đã điểm danh " + r.full_name);
+        return loadRegs();
+      }
+      if (res.result === "already") return showResult("warn", res.message, r, `Lúc ${timeOf(r.checked_in_at)}`);
+      if (res.result === "other_event") return showResult("err", res.message, r, res.event_title ? `Sự kiện: ${res.event_title}` : "");
+      showResult("err", res.result === "not_found" ? "Không tìm thấy mã đăng ký" : res.message, r, res.result === "not_found" ? res.message : "");
+    } catch (err) {
+      Notify.error(err.message);
     }
-    showResult("err", "Không tìm thấy mã đăng ký", null, `Mã “${code}” không có trong hệ thống`);
   }
 
   async function startCam() {

@@ -1,61 +1,77 @@
-/* payment-result.js — Kết quả thanh toán (pages/payment-result.html)
-   Tương tác giao diện của trang. Các hàm được gọi từ thuộc tính onclick trong HTML nên để ở phạm vi toàn cục. */
+/* payment-result.js — Bước 3: kết quả thanh toán + vé điện tử QR (pages/payment-result.html?codes=TK...,TK...)
+   Lấy lại từng vé theo mã (GET /tickets/code/<mã>) để hiển thị đúng trạng thái đang lưu trên máy chủ. */
 
 PublicNavbar.render();
 SiteFooter.render();
 
-    function switchState(state) {
-      const successBlock = document.getElementById('state-success');
-      const failedBlock = document.getElementById('state-failed');
-      const btnSuccess = document.getElementById('btn-show-success');
-      const btnFailed = document.getElementById('btn-show-failed');
+(async function () {
+  const $ = (id) => document.getElementById(id);
+  const money = (v) => Format.number(v) + " đ";
+  const METHODS = { vnpay: "Cổng VNPAY-QR", momo: "Ví MoMo", card: "Thẻ ngân hàng", online: "Thanh toán trực tuyến", counter: "Thanh toán tại quầy" };
+  const show = (id) => {
+    $(id).classList.remove("hidden");
+    $(id).classList.add("flex");
+  };
 
-      if (state === 'success') {
-        successBlock.classList.remove('hidden');
-        failedBlock.classList.add('hidden');
-        
-        btnSuccess.className = "px-3.5 py-1.5 rounded-lg font-label-md text-label-md transition-all duration-200 bg-surface-container-lowest text-primary shadow-sm font-semibold flex items-center gap-1.5";
-        btnFailed.className = "px-3.5 py-1.5 rounded-lg font-label-md text-label-md transition-all duration-200 text-on-surface-variant hover:text-primary flex items-center gap-1.5";
-      } else {
-        successBlock.classList.add('hidden');
-        failedBlock.classList.remove('hidden');
+  const codes = (Helpers.query("codes") || BookingService.lastResult()?.codes?.join(",") || "").split(",").map((c) => c.trim()).filter(Boolean);
 
-        btnFailed.className = "px-3.5 py-1.5 rounded-lg font-label-md text-label-md transition-all duration-200 bg-surface-container-lowest text-error shadow-sm font-semibold flex items-center gap-1.5";
-        btnSuccess.className = "px-3.5 py-1.5 rounded-lg font-label-md text-label-md transition-all duration-200 text-on-surface-variant hover:text-primary flex items-center gap-1.5";
-      }
-    }
+  function fail(message) {
+    $("prFailText").textContent = message;
+    $("prError").textContent = "Không lấy được thông tin vé";
+    $("prFailOrder").textContent = codes.join(", ") || "—";
+    show("state-failed");
+  }
 
-    function showToast(msg) {
-      const toast = document.getElementById('action-toast');
-      const toastMsg = document.getElementById('toast-message');
-      toastMsg.textContent = msg;
-      toast.classList.remove('translate-y-20', 'opacity-0');
-      toast.classList.add('translate-y-0', 'opacity-100');
+  if (!codes.length) return fail("Không tìm thấy đơn đặt vé nào. Vui lòng đặt vé lại hoặc tra cứu vé bằng email / số điện thoại.");
 
-      setTimeout(() => {
-        toast.classList.add('translate-y-20', 'opacity-0');
-        toast.classList.remove('translate-y-0', 'opacity-100');
-      }, 3000);
-    }
+  let tickets;
+  try {
+    tickets = await Promise.all(codes.map((c) => BookingService.ticket(c)));
+  } catch (e) {
+    return fail(e.message);
+  }
 
-    function handleDownloadPDF() {
-      showToast("Đang kết xuất và tải tệp vé 'Ve-Tham-Quan-VN-89214.pdf'...");
-    }
+  const first = tickets[0];
+  const pending = tickets.some((t) => t.status === "pending");
+  const qty = tickets.reduce((s, t) => s + Number(t.quantity), 0);
+  const museum = await MuseumService.get(first.museum_id || 1).catch(() => null);
 
-    function handleViewTicket() {
-      showToast("Đang chuyển tiếp đến trang 'Vé của tôi' để lưu trữ thẻ vé...");
-    }
+  /* ---------- Phần đầu trang ---------- */
+  if (pending) {
+    $("prTitle").textContent = "Đặt chỗ thành công!";
+    $("prBadge").textContent = "Đã giữ chỗ · Thanh toán tại quầy";
+    $("prSubtitle").textContent = "Vui lòng thanh toán tại quầy vé trước giờ tham quan. Nhân viên sẽ xác nhận và kích hoạt mã QR của bạn.";
+  }
+  $("prOrder").textContent = codes.length > 1 ? `${codes[0]} +${codes.length - 1}` : codes[0];
+  $("prTime").textContent = Format.dateTime(first.paid_at || first.created_at || new Date());
+  $("prMethod").textContent = METHODS[first.payment_method] || METHODS.online;
+  $("prCountPill").textContent = `${tickets.length} mã vé · ${qty} khách`;
+  $("prEmail").textContent = first.email || "";
+  $("prPhone").textContent = first.phone || "";
+  $("prMine").href = CustomerService.isLoggedIn() ? Helpers.routeUrl("MY_TICKETS") : Helpers.routeUrl("TICKET_LOOKUP", { code: first.code });
+  $("prPrint").addEventListener("click", () => window.print());
 
-    function handleRetryPayment() {
-      showToast("Khởi tạo lại cổng thanh toán VNPAY-QR...");
-    }
+  /* ---------- Thẻ vé: nhân bản thẻ mẫu cho từng vé ---------- */
+  const box = $("prTickets");
+  const tpl = box.querySelector("[data-tpl]");
+  tpl.remove();
+  tickets.forEach((t) => {
+    const el = tpl.cloneNode(true);
+    const f = (k) => el.querySelector(`[data-f="${k}"]`);
+    f("museum").textContent = t.museum_name || museum?.name || "";
+    f("address").textContent = museum?.address || "";
+    f("name").textContent = t.customer_name;
+    f("date").textContent = Format.date(t.visit_date + "T00:00");
+    f("slot").textContent = t.time_slot || "Cả ngày";
+    f("qty").textContent = `${String(t.quantity).padStart(2, "0")} vé vào cổng`;
+    f("type").textContent = `${String(t.quantity).padStart(2, "0")} ${t.type_name || "Vé tham quan"}`;
+    f("unit").textContent = money(t.total);
+    f("totalLabel").textContent = t.status === "paid" ? "Tổng tiền đã thanh toán" : "Số tiền cần thanh toán tại quầy";
+    f("total").textContent = money(t.total);
+    f("code").textContent = t.code;
+    BookingService.renderQr(f("qr"), t, 128);
+    box.appendChild(el);
+  });
 
-    function handleOtherMethod() {
-      showToast("Chuyển về màn hình chọn thẻ ATM nội địa / Visa / Mastercard...");
-    }
-
-    // Default view is Success Focus
-    document.addEventListener("DOMContentLoaded", () => {
-      document.getElementById('state-failed').classList.add('hidden');
-    });
-  
+  show("state-success");
+})();

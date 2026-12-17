@@ -19,4 +19,7 @@ urlpatterns = [
     path("staff/ticket-requests", views.ticket_requests),
     path("staff/ticket-requests/<int:pk>/approve", views.ticket_request_approve),
     path("staff/ticket-requests/<int:pk>/reject", views.ticket_request_reject),
+    path("staff/event-registrations", views.event_registrations),
+    path("staff/event-registrations/<int:pk>/undo-checkin", views.event_checkin_undo),
+    path("staff/event-checkins", views.event_checkin),
 ]

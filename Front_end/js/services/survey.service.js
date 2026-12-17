@@ -1,6 +1,7 @@
 window.SurveyService = {
   CRITERIA: { overall: "Tổng thể", exhibits: "Hiện vật & trưng bày", staff: "Nhân viên", facilities: "Cơ sở vật chất" },
-  list: (filter = {}) => ApiService.get(API_CONFIG.ENDPOINTS.SURVEYS, filter),
+  /** Danh sách phiếu (USE_MOCK = false: /manager/surveys, cần quyền quản lý) */
+  list: (filter = {}) => ApiService.get(API_CONFIG.USE_MOCK ? API_CONFIG.ENDPOINTS.SURVEYS : API_CONFIG.ENDPOINTS.MANAGER_SURVEYS, filter),
   submit: (s) => ApiService.post(API_CONFIG.ENDPOINTS.SURVEYS, s),
   summary(list) {
     const avg = (k) => (list.length ? list.reduce((s, x) => s + Number(x[k]), 0) / list.length : 0);
@@ -34,5 +35,11 @@ Object.assign(window.SurveyService, {
     const c = await ApiService.get(API_CONFIG.ENDPOINTS.SURVEY_CONFIG);
     return c && c.questions ? c : structuredClone(this.DEFAULT_CONFIG);
   },
-  saveConfig: (c) => ApiService.put(API_CONFIG.ENDPOINTS.SURVEY_CONFIG, { ...c, updated_at: new Date().toISOString() }),
+  saveConfig(c) {
+    if (!API_CONFIG.USE_MOCK) {
+      const { updated_at: _u, ...body } = c;
+      return ApiService.put(API_CONFIG.ENDPOINTS.MANAGER_SURVEY_CONFIG, body);
+    }
+    return ApiService.put(API_CONFIG.ENDPOINTS.SURVEY_CONFIG, { ...c, updated_at: new Date().toISOString() });
+  },
 });

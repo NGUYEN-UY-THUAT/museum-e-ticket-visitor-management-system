@@ -4,6 +4,8 @@
    ô không chỉnh dùng sức chứa mặc định của bảo tàng (museums.slot_capacity). */
 window.TimeSlotService = (function () {
   const E = () => API_CONFIG.ENDPOINTS.TIME_SLOTS;
+  // Lưu / bỏ điều chỉnh: USE_MOCK = false gọi /manager/time-slots (quyền quản lý)
+  const W = () => (API_CONFIG.USE_MOCK ? API_CONFIG.ENDPOINTS.TIME_SLOTS : API_CONFIG.ENDPOINTS.MANAGER_TIME_SLOTS);
 
   /** Mock: số vé đã đặt mẫu, cố định theo (bảo tàng, ngày, khung giờ) để lần nào mở cũng giống nhau */
   function sampleBooked(museumId, date, slot, cap) {
@@ -51,12 +53,12 @@ window.TimeSlotService = (function () {
     save(museumId, cell, { capacity, locked }) {
       if (capacity < cell.booked) throw new Error(`Sức chứa không được nhỏ hơn số khách đã đặt (${cell.booked})`);
       const body = { museum_id: museumId, date: cell.date, slot: cell.slot, capacity, locked: locked ? 1 : 0 };
-      return cell.override_id ? ApiService.put(`${E()}/${cell.override_id}`, body) : ApiService.post(E(), body);
+      return cell.override_id ? ApiService.put(`${W()}/${cell.override_id}`, body) : ApiService.post(W(), body);
     },
 
     /** Bỏ điều chỉnh, quay về sức chứa mặc định */
     reset(cell) {
-      return cell.override_id ? ApiService.delete(`${E()}/${cell.override_id}`) : Promise.resolve();
+      return cell.override_id ? ApiService.delete(`${W()}/${cell.override_id}`) : Promise.resolve();
     },
   };
 })();

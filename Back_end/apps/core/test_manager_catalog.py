@@ -51,3 +51,20 @@ class ManagerCatalogTests(ApiTestCase):
         self.assertEqual(r.status_code, 201)
         self.assertEqual(self.post(url, data).status_code, 400)
         self.assertEqual(self.client.delete(f"{url}/{r.data['id']}").status_code, 204)
+
+
+class ManagerMuseumUpdateTests(ApiTestCase):
+    def setUp(self):
+        super().setUp()
+        r = self.post("/api/auth/login", {"username": "manager", "password": "manager123"})
+        self.client.credentials(HTTP_AUTHORIZATION="Bearer " + r.data["token"])
+
+    def test_status_only_update_keeps_open_days(self):
+        """Chỉ đổi trạng thái (gửi lại open_days khác thứ tự) không bị báo xung đột lịch mở cửa."""
+        m = self.client.get("/api/manager/museums/1").data
+        r = self.client.put("/api/manager/museums/1", {"status": "closed"}, format="json")
+        self.assertEqual(r.status_code, 200, r.data)
+        r = self.client.put("/api/manager/museums/1", {**m, "open_days": list(reversed(m["open_days"])), "status": "open"},
+                            format="json")
+        self.assertEqual(r.status_code, 200, r.data)
+        self.assertEqual(r.data["status"], "open")

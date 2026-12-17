@@ -93,13 +93,15 @@ def museum_admin(request, pk=None):
             raise BusinessError("Giờ mở cửa phải trước giờ đóng cửa")
         if old:
             default = int(old.get("slot_capacity") or settings.MUSEUM["DEFAULT_SLOT_CAPACITY"])
-            if data["slot_capacity"] < default or data["open_days"] != old.get("open_days"):
+            old_days = sorted(set(old.get("open_days") or []))
+            if data["slot_capacity"] < default or data["open_days"] != old_days:
                 for t in ticket_service.tickets.filter(museum_id=pk):
                     day = parse_date(t["visit_date"])
                     slot = t.get("time_slot")
                     if day < today() or t["status"] not in ticket_service.HOLDING_STATUSES:
                         continue
-                    if js_weekday(day) not in data["open_days"]:
+                    # chỉ chặn khi ngày vốn đang mở cửa bị đóng lại mà đã có vé
+                    if js_weekday(day) in old_days and js_weekday(day) not in data["open_days"]:
                         raise BusinessError("Ngày mở cửa mới xung đột với vé đã đặt")
                     if slot and not slots.first(museum_id=pk, date=day.isoformat(), slot=slot):
                         if ticket_service.booked_count(pk, day, slot) > data["slot_capacity"]:

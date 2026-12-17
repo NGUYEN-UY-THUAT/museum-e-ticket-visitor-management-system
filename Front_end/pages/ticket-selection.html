@@ -38,7 +38,7 @@
 <section class="w-full bg-surface-container-low/70 py-6 px-4 md:px-10 lg:px-12">
 <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
 <div class="flex items-center gap-3">
-<a class="w-10 h-10 rounded-xl bg-surface-container flex items-center justify-center text-primary hover:bg-surface-container-high transition-colors shadow-sm" href="museum-detail.html">
+<a class="w-10 h-10 rounded-xl bg-surface-container flex items-center justify-center text-primary hover:bg-surface-container-high transition-colors shadow-sm" href="museum-detail.html" id="backLink">
 <span class="material-symbols-outlined text-[20px]">arrow_back</span>
 </a>
 <div>
@@ -46,9 +46,9 @@
 <span class="inline-flex items-center gap-1 font-label-sm text-label-sm px-2.5 py-0.5 rounded-full bg-secondary-fixed/50 text-secondary font-medium">
 <span class="material-symbols-outlined text-[13px]">verified</span> Di tích Quốc gia đặc biệt
             </span>
-<span class="font-label-sm text-label-sm text-on-surface-variant font-medium">Mã địa điểm: VN-M-01</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-medium" id="tsCode"></span>
 </div>
-<h1 class="font-headline-sm text-headline-sm text-primary font-semibold tracking-tight">Bảo tàng Lịch sử Quốc gia - Cơ sở 1 Tràng Tiền</h1>
+<h1 class="font-headline-sm text-headline-sm text-primary font-semibold tracking-tight" id="tsMuseumName">Đang tải...</h1>
 </div>
 </div>
 <!-- Stepper Component -->
@@ -96,15 +96,15 @@
 </span>
 <div>
 <h2 class="font-headline-sm text-headline-sm text-primary">1. Chọn ngày tham quan</h2>
-<p class="font-body-sm text-body-sm text-on-surface-variant">Lưu ý: Bảo tàng đóng cửa bảo trì định kỳ vào Thứ Hai hàng tuần</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant" id="closedNote"></p>
 </div>
 </div>
 <div class="flex items-center gap-2 bg-surface-container-low px-3 py-1.5 rounded-xl self-start sm:self-auto">
-<button aria-label="Tháng trước" class="p-1 rounded-lg hover:bg-surface-container text-on-surface-variant transition-colors" type="button">
+<button id="calPrev" aria-label="Tháng trước" class="p-1 rounded-lg hover:bg-surface-container text-on-surface-variant transition-colors" type="button">
 <span class="material-symbols-outlined text-[20px]">chevron_left</span>
 </button>
-<span class="font-label-lg text-label-lg text-primary px-2 font-semibold">Tháng 05, 2025</span>
-<button aria-label="Tháng sau" class="p-1 rounded-lg hover:bg-surface-container text-on-surface-variant transition-colors" type="button">
+<span class="font-label-lg text-label-lg text-primary px-2 font-semibold" id="calMonth"></span>
+<button id="calNext" aria-label="Tháng sau" class="p-1 rounded-lg hover:bg-surface-container text-on-surface-variant transition-colors" type="button">
 <span class="material-symbols-outlined text-[20px]">chevron_right</span>
 </button>
 </div>
@@ -113,7 +113,7 @@
 <div class="w-full select-none">
 <!-- Weekday headers -->
 <div class="grid grid-cols-7 gap-1 sm:gap-2 text-center pb-3">
-<span class="font-label-sm text-label-sm font-semibold text-error/80 uppercase">T2 (Nghỉ)</span>
+<span class="font-label-sm text-label-sm font-semibold text-on-surface-variant uppercase">T2</span>
 <span class="font-label-sm text-label-sm font-semibold text-on-surface-variant uppercase">T3</span>
 <span class="font-label-sm text-label-sm font-semibold text-on-surface-variant uppercase">T4</span>
 <span class="font-label-sm text-label-sm font-semibold text-on-surface-variant uppercase">T5</span>
@@ -122,121 +122,7 @@
 <span class="font-label-sm text-label-sm font-semibold text-secondary uppercase">CN</span>
 </div>
 <!-- Days Matrix -->
-<div class="grid grid-cols-7 gap-1.5 sm:gap-2.5">
-<!-- Previous month padding (Thu-Sun of Apr 2025) -->
-<div class="p-2 sm:p-3 text-center rounded-xl bg-surface-container-lowest text-outline-variant/60 font-body-sm text-body-sm pointer-events-none">28</div>
-<div class="p-2 sm:p-3 text-center rounded-xl bg-surface-container-lowest text-outline-variant/60 font-body-sm text-body-sm pointer-events-none">29</div>
-<div class="p-2 sm:p-3 text-center rounded-xl bg-surface-container-lowest text-outline-variant/60 font-body-sm text-body-sm pointer-events-none">30</div>
-<!-- May 01 (Holiday) -->
-<button class="p-2 sm:p-3 text-center rounded-xl bg-surface-container-low/50 hover:bg-surface-container text-on-surface-variant font-body-sm text-body-sm transition-all flex flex-col items-center justify-center gap-1 group" type="button">
-<span class="font-medium group-hover:text-primary">01</span>
-<span class="w-1.5 h-1.5 rounded-full bg-tertiary-fixed-dim"></span>
-</button>
-<button class="p-2 sm:p-3 text-center rounded-xl bg-surface-container-low/50 hover:bg-surface-container text-on-surface-variant font-body-sm text-body-sm transition-all flex flex-col items-center justify-center gap-1 group" type="button">
-<span class="font-medium group-hover:text-primary">02</span>
-<span class="w-1.5 h-1.5 rounded-full bg-tertiary-fixed-dim"></span>
-</button>
-<button class="p-2 sm:p-3 text-center rounded-xl bg-surface-container-low/50 hover:bg-surface-container text-on-surface-variant font-body-sm text-body-sm transition-all flex flex-col items-center justify-center gap-1 group" type="button">
-<span class="font-medium group-hover:text-primary">03</span>
-<span class="w-1.5 h-1.5 rounded-full bg-tertiary-fixed-dim"></span>
-</button>
-<button class="p-2 sm:p-3 text-center rounded-xl bg-surface-container-low/50 hover:bg-surface-container text-on-surface-variant font-body-sm text-body-sm transition-all flex flex-col items-center justify-center gap-1 group" type="button">
-<span class="font-medium group-hover:text-primary">04</span>
-<span class="w-1.5 h-1.5 rounded-full bg-tertiary-fixed-dim"></span>
-</button>
-<!-- Week 2 -->
-<!-- Monday (Closed) -->
-<div class="p-2 sm:p-3 text-center rounded-xl bg-surface-container-high/40 text-outline/60 font-body-sm text-body-sm cursor-not-allowed flex flex-col items-center justify-center">
-<span>05</span>
-<span class="font-label-sm text-[9px] text-error">Đóng</span>
-</div>
-<button class="p-2 sm:p-3 text-center rounded-xl bg-surface-container-low/50 hover:bg-surface-container text-on-surface-variant font-body-sm text-body-sm transition-all flex flex-col items-center justify-center gap-1" type="button">
-<span class="font-medium">06</span>
-<span class="w-1.5 h-1.5 rounded-full bg-tertiary-fixed-dim"></span>
-</button>
-<button class="p-2 sm:p-3 text-center rounded-xl bg-surface-container-low/50 hover:bg-surface-container text-on-surface-variant font-body-sm text-body-sm transition-all flex flex-col items-center justify-center gap-1" type="button">
-<span class="font-medium">07</span>
-<span class="w-1.5 h-1.5 rounded-full bg-tertiary-fixed-dim"></span>
-</button>
-<button class="p-2 sm:p-3 text-center rounded-xl bg-surface-container-low/50 hover:bg-surface-container text-on-surface-variant font-body-sm text-body-sm transition-all flex flex-col items-center justify-center gap-1" type="button">
-<span class="font-medium">08</span>
-<span class="w-1.5 h-1.5 rounded-full bg-tertiary-fixed-dim"></span>
-</button>
-<button class="p-2 sm:p-3 text-center rounded-xl bg-surface-container-low/50 hover:bg-surface-container text-on-surface-variant font-body-sm text-body-sm transition-all flex flex-col items-center justify-center gap-1" type="button">
-<span class="font-medium">09</span>
-<span class="w-1.5 h-1.5 rounded-full bg-tertiary-fixed-dim"></span>
-</button>
-<button class="p-2 sm:p-3 text-center rounded-xl bg-surface-container-low/50 hover:bg-surface-container text-on-surface-variant font-body-sm text-body-sm transition-all flex flex-col items-center justify-center gap-1" type="button">
-<span class="font-medium">10</span>
-<span class="w-1.5 h-1.5 rounded-full bg-tertiary-fixed-dim"></span>
-</button>
-<button class="p-2 sm:p-3 text-center rounded-xl bg-surface-container-low/50 hover:bg-surface-container text-on-surface-variant font-body-sm text-body-sm transition-all flex flex-col items-center justify-center gap-1" type="button">
-<span class="font-medium">11</span>
-<span class="w-1.5 h-1.5 rounded-full bg-tertiary-fixed-dim"></span>
-</button>
-<!-- Week 3 -->
-<div class="p-2 sm:p-3 text-center rounded-xl bg-surface-container-high/40 text-outline/60 font-body-sm text-body-sm cursor-not-allowed flex flex-col items-center justify-center">
-<span>12</span>
-<span class="font-label-sm text-[9px] text-error">Đóng</span>
-</div>
-<button class="p-2 sm:p-3 text-center rounded-xl bg-surface-container-low/50 hover:bg-surface-container text-on-surface-variant font-body-sm text-body-sm transition-all flex flex-col items-center justify-center gap-1" type="button">
-<span class="font-medium">13</span>
-<span class="w-1.5 h-1.5 rounded-full bg-tertiary-fixed-dim"></span>
-</button>
-<button class="p-2 sm:p-3 text-center rounded-xl bg-surface-container-low/50 hover:bg-surface-container text-on-surface-variant font-body-sm text-body-sm transition-all flex flex-col items-center justify-center gap-1" type="button">
-<span class="font-medium">14</span>
-<span class="w-1.5 h-1.5 rounded-full bg-tertiary-fixed-dim"></span>
-</button>
-<button class="p-2 sm:p-3 text-center rounded-xl bg-surface-container-low/50 hover:bg-surface-container text-on-surface-variant font-body-sm text-body-sm transition-all flex flex-col items-center justify-center gap-1" type="button">
-<span class="font-medium">15</span>
-<span class="w-1.5 h-1.5 rounded-full bg-tertiary-fixed-dim"></span>
-</button>
-<button class="p-2 sm:p-3 text-center rounded-xl bg-surface-container-low/50 hover:bg-surface-container text-on-surface-variant font-body-sm text-body-sm transition-all flex flex-col items-center justify-center gap-1" type="button">
-<span class="font-medium">16</span>
-<span class="w-1.5 h-1.5 rounded-full bg-tertiary-fixed-dim"></span>
-</button>
-<!-- May 17 - Today -->
-<button class="p-2 sm:p-3 text-center rounded-xl bg-surface-container hover:bg-surface-container-high text-primary font-body-sm text-body-sm transition-all flex flex-col items-center justify-center gap-1 relative shadow-inner" type="button">
-<span class="font-semibold">17</span>
-<span class="font-label-sm text-[9px] text-secondary font-medium">Hôm nay</span>
-</button>
-<!-- May 18 - SELECTED DAY -->
-<button class="p-2 sm:p-3 text-center rounded-xl bg-primary text-on-primary font-body-sm text-body-sm transition-all flex flex-col items-center justify-center gap-1 shadow-md scale-105 ring-2 ring-secondary/80" type="button">
-<span class="font-bold text-[17px]">18</span>
-<div class="flex items-center gap-1">
-<span class="w-1.5 h-1.5 rounded-full bg-secondary-fixed"></span>
-<span class="font-label-sm text-[9px] text-secondary-fixed font-semibold uppercase">Đang chọn</span>
-</div>
-</button>
-<!-- Week 4 -->
-<div class="p-2 sm:p-3 text-center rounded-xl bg-surface-container-high/40 text-outline/60 font-body-sm text-body-sm cursor-not-allowed flex flex-col items-center justify-center">
-<span>19</span>
-<span class="font-label-sm text-[9px] text-error">Đóng</span>
-</div>
-<button class="p-2 sm:p-3 text-center rounded-xl bg-surface-container-low/50 hover:bg-surface-container text-on-surface-variant font-body-sm text-body-sm transition-all flex flex-col items-center justify-center gap-1" type="button">
-<span class="font-medium">20</span>
-<span class="w-1.5 h-1.5 rounded-full bg-tertiary-fixed-dim"></span>
-</button>
-<button class="p-2 sm:p-3 text-center rounded-xl bg-surface-container-low/50 hover:bg-surface-container text-on-surface-variant font-body-sm text-body-sm transition-all flex flex-col items-center justify-center gap-1" type="button">
-<span class="font-medium">21</span>
-<span class="w-1.5 h-1.5 rounded-full bg-tertiary-fixed-dim"></span>
-</button>
-<button class="p-2 sm:p-3 text-center rounded-xl bg-surface-container-low/50 hover:bg-surface-container text-on-surface-variant font-body-sm text-body-sm transition-all flex flex-col items-center justify-center gap-1" type="button">
-<span class="font-medium">22</span>
-<span class="w-1.5 h-1.5 rounded-full bg-tertiary-fixed-dim"></span>
-</button>
-<button class="p-2 sm:p-3 text-center rounded-xl bg-surface-container-low/50 hover:bg-surface-container text-on-surface-variant font-body-sm text-body-sm transition-all flex flex-col items-center justify-center gap-1" type="button">
-<span class="font-medium">23</span>
-<span class="w-1.5 h-1.5 rounded-full bg-tertiary-fixed-dim"></span>
-</button>
-<button class="p-2 sm:p-3 text-center rounded-xl bg-surface-container-low/50 hover:bg-surface-container text-on-surface-variant font-body-sm text-body-sm transition-all flex flex-col items-center justify-center gap-1" type="button">
-<span class="font-medium">24</span>
-<span class="w-1.5 h-1.5 rounded-full bg-tertiary-fixed-dim"></span>
-</button>
-<button class="p-2 sm:p-3 text-center rounded-xl bg-surface-container-low/50 hover:bg-surface-container text-on-surface-variant font-body-sm text-body-sm transition-all flex flex-col items-center justify-center gap-1" type="button">
-<span class="font-medium">25</span>
-<span class="w-1.5 h-1.5 rounded-full bg-tertiary-fixed-dim"></span>
-</button>
+<div class="grid grid-cols-7 gap-1.5 sm:gap-2.5" id="calDays">
 </div>
 </div>
 <!-- Calendar Legend -->
@@ -247,7 +133,7 @@
 </div>
 <div class="flex items-center gap-2">
 <span class="w-2.5 h-2.5 rounded-full bg-error"></span>
-<span>Đóng cửa định kỳ (Thứ 2)</span>
+<span>Ngày bảo tàng đóng cửa</span>
 </div>
 <div class="flex items-center gap-2">
 <span class="w-3.5 h-3.5 rounded bg-primary"></span>
@@ -266,66 +152,7 @@
 <p class="font-body-sm text-body-sm text-on-surface-variant">Quy định giãn cách khách nhằm bảo đảm trải nghiệm chiêm ngưỡng cổ vật</p>
 </div>
 </div>
-<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-<!-- Slot 1: SELECTED -->
-<label class="relative flex flex-col p-4 rounded-xl cursor-pointer transition-all bg-primary/5 ring-2 ring-primary shadow-sm hover:shadow-md">
-<input checked class="sr-only" name="timeslot" type="radio" value="08:00-10:00">
-<div class="flex items-center justify-between mb-2">
-<span class="font-title-md text-title-md font-bold text-primary">08:00 - 10:00</span>
-<span class="material-symbols-outlined text-primary text-[20px]">check_circle</span>
-</div>
-<span class="font-label-sm text-label-sm text-on-surface-variant mb-2">Khung giờ buổi sáng</span>
-<div class="mt-auto">
-<span class="inline-flex items-center gap-1 font-label-sm text-label-sm font-semibold px-2.5 py-1 rounded-full bg-tertiary-container/15 text-tertiary-container">
-<span class="w-1.5 h-1.5 rounded-full bg-tertiary-container"></span>
-                  Còn 25 chỗ
-                </span>
-</div>
-</label>
-<!-- Slot 2: AVAILABLE -->
-<label class="relative flex flex-col p-4 rounded-xl cursor-pointer transition-all bg-surface-container-low/70 hover:bg-surface-container hover:scale-[1.01] shadow-none">
-<input class="sr-only" name="timeslot" type="radio" value="10:00-12:00">
-<div class="flex items-center justify-between mb-2">
-<span class="font-title-md text-title-md font-semibold text-on-surface">10:00 - 12:00</span>
-<span class="material-symbols-outlined text-outline-variant text-[20px]">radio_button_unchecked</span>
-</div>
-<span class="font-label-sm text-label-sm text-on-surface-variant mb-2">Khung giờ trưa</span>
-<div class="mt-auto">
-<span class="inline-flex items-center gap-1 font-label-sm text-label-sm font-semibold px-2.5 py-1 rounded-full bg-secondary-container/40 text-on-secondary-container">
-<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
-                  Còn 12 chỗ
-                </span>
-</div>
-</label>
-<!-- Slot 3: AVAILABLE HIGH CAPACITY -->
-<label class="relative flex flex-col p-4 rounded-xl cursor-pointer transition-all bg-surface-container-low/70 hover:bg-surface-container hover:scale-[1.01]">
-<input class="sr-only" name="timeslot" type="radio" value="13:00-15:00">
-<div class="flex items-center justify-between mb-2">
-<span class="font-title-md text-title-md font-semibold text-on-surface">13:00 - 15:00</span>
-<span class="material-symbols-outlined text-outline-variant text-[20px]">radio_button_unchecked</span>
-</div>
-<span class="font-label-sm text-label-sm text-on-surface-variant mb-2">Khung giờ đầu chiều</span>
-<div class="mt-auto">
-<span class="inline-flex items-center gap-1 font-label-sm text-label-sm font-semibold px-2.5 py-1 rounded-full bg-tertiary-container/15 text-tertiary-container">
-<span class="w-1.5 h-1.5 rounded-full bg-tertiary-container"></span>
-                  Còn 40 chỗ
-                </span>
-</div>
-</label>
-<!-- Slot 4: DISABLED / SOLD OUT -->
-<div class="relative flex flex-col p-4 rounded-xl bg-surface-container-high/50 opacity-60 cursor-not-allowed">
-<div class="flex items-center justify-between mb-2">
-<span class="font-title-md text-title-md font-semibold text-outline line-through">15:00 - 16:30</span>
-<span class="material-symbols-outlined text-outline text-[20px]">block</span>
-</div>
-<span class="font-label-sm text-label-sm text-outline mb-2">Khung giờ hoàng hôn</span>
-<div class="mt-auto">
-<span class="inline-flex items-center gap-1 font-label-sm text-label-sm font-medium px-2 py-0.5 rounded-full bg-error-container text-on-error-container">
-                  Hết chỗ - Đủ lượng khách
-                </span>
-</div>
-</div>
-</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="slotList"></div>
 </div>
 <!-- STEP 3: TICKET TYPE & QUANTITY STEPPERS -->
 <div class="bg-surface-container-lowest rounded-2xl p-6 sm:p-8 shadow-[0_2px_12px_-2px_rgba(31,58,95,0.06)]">
@@ -336,92 +163,12 @@
 </span>
 <div>
 <h2 class="font-headline-sm text-headline-sm text-primary">3. Chọn loại vé & Số lượng</h2>
-<p class="font-body-sm text-body-sm text-on-surface-variant">Mỗi đơn đặt được tối đa 10 vé điện tử cùng lúc</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Mỗi đơn đặt được tối đa <span id="maxTickets">10</span> vé điện tử cùng lúc</p>
 </div>
 </div>
 <span class="font-label-md text-label-md text-secondary bg-secondary-fixed/30 px-3 py-1 rounded-full font-semibold">Tự động cộng dồn</span>
 </div>
-<div class="divide-y divide-surface-container-high">
-<!-- Ticket Item 1: Người lớn -->
-<div class="py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-<div class="flex-1">
-<div class="flex items-center gap-2">
-<h3 class="font-title-md text-title-md text-primary font-bold">Vé Người lớn tiêu chuẩn</h3>
-<span class="font-label-sm text-label-sm px-2 py-0.5 rounded bg-surface-container-high text-on-surface-variant">Phổ thông</span>
-</div>
-<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Dành cho công dân Việt Nam và quốc tế từ 16 tuổi trở lên.</p>
-<div class="font-headline-sm text-headline-sm text-primary font-bold mt-1">60.000 <span class="font-body-sm text-body-sm font-normal text-on-surface-variant">VNĐ / vé</span></div>
-</div>
-<div class="flex items-center gap-3 self-end sm:self-auto bg-surface-container-low p-1.5 rounded-xl">
-<button aria-label="Giảm vé người lớn" class="w-9 h-9 rounded-lg bg-surface-container-lowest hover:bg-surface-container-high text-primary flex items-center justify-center shadow-sm transition-all" onclick="updateTicket('adult', -1)" type="button">
-<span class="material-symbols-outlined text-[18px]">remove</span>
-</button>
-<span class="w-8 text-center font-title-md text-title-md text-primary font-bold" id="qty-adult">2</span>
-<button aria-label="Tăng vé người lớn" class="w-9 h-9 rounded-lg bg-primary hover:bg-primary-container text-on-primary flex items-center justify-center shadow-sm transition-all" onclick="updateTicket('adult', 1)" type="button">
-<span class="material-symbols-outlined text-[18px]">add</span>
-</button>
-</div>
-</div>
-<!-- Ticket Item 2: Trẻ em -->
-<div class="py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-<div class="flex-1">
-<div class="flex items-center gap-2">
-<h3 class="font-title-md text-title-md text-primary font-bold">Vé Trẻ em (6 - 15 tuổi)</h3>
-<span class="font-label-sm text-label-sm px-2 py-0.5 rounded bg-tertiary-container/10 text-tertiary-container font-semibold">Ưu đãi 50%</span>
-</div>
-<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Trẻ dưới 6 tuổi (dưới 1.2m) được hoàn toàn miễn phí vé vào cửa.</p>
-<div class="font-headline-sm text-headline-sm text-primary font-bold mt-1">30.000 <span class="font-body-sm text-body-sm font-normal text-on-surface-variant">VNĐ / vé</span></div>
-</div>
-<div class="flex items-center gap-3 self-end sm:self-auto bg-surface-container-low p-1.5 rounded-xl">
-<button aria-label="Giảm vé trẻ em" class="w-9 h-9 rounded-lg bg-surface-container-lowest hover:bg-surface-container-high text-primary flex items-center justify-center shadow-sm transition-all" onclick="updateTicket('child', -1)" type="button">
-<span class="material-symbols-outlined text-[18px]">remove</span>
-</button>
-<span class="w-8 text-center font-title-md text-title-md text-primary font-bold" id="qty-child">1</span>
-<button aria-label="Tăng vé trẻ em" class="w-9 h-9 rounded-lg bg-primary hover:bg-primary-container text-on-primary flex items-center justify-center shadow-sm transition-all" onclick="updateTicket('child', 1)" type="button">
-<span class="material-symbols-outlined text-[18px]">add</span>
-</button>
-</div>
-</div>
-<!-- Ticket Item 3: Học sinh Sinh viên -->
-<div class="py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-<div class="flex-1">
-<div class="flex items-center gap-2">
-<h3 class="font-title-md text-title-md text-primary font-bold">Vé Học sinh - Sinh viên</h3>
-<span class="font-label-sm text-label-sm px-2 py-0.5 rounded bg-secondary-fixed/40 text-on-secondary-container font-semibold">Cần xuất trình thẻ</span>
-</div>
-<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Vui lòng mang theo thẻ Học sinh / Sinh viên còn hạn khi kiểm soát vé.</p>
-<div class="font-headline-sm text-headline-sm text-primary font-bold mt-1">40.000 <span class="font-body-sm text-body-sm font-normal text-on-surface-variant">VNĐ / vé</span></div>
-</div>
-<div class="flex items-center gap-3 self-end sm:self-auto bg-surface-container-low p-1.5 rounded-xl">
-<button aria-label="Giảm vé học sinh sinh viên" class="w-9 h-9 rounded-lg bg-surface-container-lowest hover:bg-surface-container-high text-primary flex items-center justify-center shadow-sm transition-all" onclick="updateTicket('student', -1)" type="button">
-<span class="material-symbols-outlined text-[18px]">remove</span>
-</button>
-<span class="w-8 text-center font-title-md text-title-md text-primary font-bold" id="qty-student">1</span>
-<button aria-label="Tăng vé học sinh sinh viên" class="w-9 h-9 rounded-lg bg-primary hover:bg-primary-container text-on-primary flex items-center justify-center shadow-sm transition-all" onclick="updateTicket('student', 1)" type="button">
-<span class="material-symbols-outlined text-[18px]">add</span>
-</button>
-</div>
-</div>
-<!-- Ticket Item 4: Quốc tế & Thuyết minh -->
-<div class="py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-<div class="flex-1">
-<div class="flex items-center gap-2">
-<h3 class="font-title-md text-title-md text-primary font-bold">Vé Quốc tế (Kèm Audio Guide)</h3>
-<span class="font-label-sm text-label-sm px-2 py-0.5 rounded bg-primary-fixed text-primary font-semibold">Trọn gói</span>
-</div>
-<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Bao gồm bộ tai nghe thuyết minh tự động 6 ngôn ngữ (Anh, Pháp, Nhật, Hàn, Trung, Việt).</p>
-<div class="font-headline-sm text-headline-sm text-primary font-bold mt-1">100.000 <span class="font-body-sm text-body-sm font-normal text-on-surface-variant">VNĐ / vé</span></div>
-</div>
-<div class="flex items-center gap-3 self-end sm:self-auto bg-surface-container-low p-1.5 rounded-xl">
-<button aria-label="Giảm vé quốc tế" class="w-9 h-9 rounded-lg bg-surface-container-lowest hover:bg-surface-container-high text-primary flex items-center justify-center shadow-sm transition-all" onclick="updateTicket('intl', -1)" type="button">
-<span class="material-symbols-outlined text-[18px]">remove</span>
-</button>
-<span class="w-8 text-center font-title-md text-title-md text-primary font-bold" id="qty-intl">0</span>
-<button aria-label="Tăng vé quốc tế" class="w-9 h-9 rounded-lg bg-primary hover:bg-primary-container text-on-primary flex items-center justify-center shadow-sm transition-all" onclick="updateTicket('intl', 1)" type="button">
-<span class="material-symbols-outlined text-[18px]">add</span>
-</button>
-</div>
-</div>
+<div class="divide-y divide-surface-container-high" id="typeList">
 </div>
 </div>
 <!-- SMART ALERT & CANCEL POLICY BANNER -->
@@ -431,8 +178,8 @@
 <span class="material-symbols-outlined text-[24px]">verified_user</span>
 </div>
 <div>
-<p class="font-title-md text-title-md text-primary font-semibold">Khung giờ 08:00 - 10:00 còn 25 chỗ khả dụng</p>
-<p class="font-body-sm text-body-sm text-on-surface-variant">Quý khách đã chọn <span class="font-bold text-primary" id="banner-total-tickets">4 vé hợp lệ</span>. Bạn được quyền đổi giờ hoặc hoàn vé 100% trước 24 giờ diễn ra tham quan.</p>
+<p class="font-title-md text-title-md text-primary font-semibold" id="slotBanner">Vui lòng chọn ngày và khung giờ</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Quý khách đã chọn <span class="font-bold text-primary" id="banner-total-tickets">0 vé</span>. Bạn được quyền đổi giờ hoặc hoàn vé 100% trước 24 giờ diễn ra tham quan.</p>
 </div>
 </div>
 <div class="shrink-0 flex items-center gap-2 text-secondary font-label-md text-label-md font-semibold bg-surface-container-lowest px-3 py-1.5 rounded-xl shadow-sm">
@@ -467,44 +214,28 @@
 <!-- Destination Info -->
 <div class="py-4 border-b border-surface-container-high space-y-2">
 <span class="font-label-sm text-label-sm text-on-surface-variant uppercase font-medium">Điểm đến tham quan</span>
-<p class="font-title-md text-title-md text-primary font-bold leading-snug">Bảo tàng Lịch sử Quốc gia</p>
+<p class="font-title-md text-title-md text-primary font-bold leading-snug" id="sumMuseum"></p>
 <p class="font-body-sm text-body-sm text-on-surface-variant flex items-start gap-1.5">
-<span class="material-symbols-outlined text-[18px] text-secondary shrink-0 mt-0.5">location_on</span>
-              01 Tràng Tiền, Hoàn Kiếm, Hà Nội
+<span class="material-symbols-outlined text-[18px] text-secondary shrink-0 mt-0.5">location_on</span> <span id="sumAddress"></span>
             </p>
 </div>
 <!-- Schedule Info -->
 <div class="py-4 border-b border-surface-container-high grid grid-cols-2 gap-3">
 <div class="bg-surface-container-low/60 p-3 rounded-xl">
 <span class="font-label-sm text-label-sm text-on-surface-variant block">Ngày tham quan</span>
-<span class="font-label-lg text-label-lg text-primary font-bold">18/05/2025</span>
-<span class="font-label-sm text-label-sm text-secondary block mt-0.5">Chủ Nhật</span>
+<span class="font-label-lg text-label-lg text-primary font-bold" id="sumDate">--/--/----</span>
+<span class="font-label-sm text-label-sm text-secondary block mt-0.5" id="sumWeekday"></span>
 </div>
 <div class="bg-surface-container-low/60 p-3 rounded-xl">
 <span class="font-label-sm text-label-sm text-on-surface-variant block">Khung giờ vào</span>
-<span class="font-label-lg text-label-lg text-primary font-bold">08:00 - 10:00</span>
-<span class="font-label-sm text-label-sm text-tertiary block mt-0.5 font-medium">Buổi sáng</span>
+<span class="font-label-lg text-label-lg text-primary font-bold" id="sumSlot">Chưa chọn</span>
+<span class="font-label-sm text-label-sm text-tertiary block mt-0.5 font-medium" id="sumSlotPart"></span>
 </div>
 </div>
 <!-- Detailed Ticket Lines -->
 <div class="py-4 border-b border-surface-container-high space-y-2.5">
 <span class="font-label-sm text-label-sm text-on-surface-variant uppercase font-medium">Chi tiết phân loại vé</span>
-<div class="flex items-center justify-between font-body-sm text-body-sm">
-<span class="text-on-surface">2x Vé Người lớn tiêu chuẩn</span>
-<span class="text-primary font-semibold">120.000 đ</span>
-</div>
-<div class="flex items-center justify-between font-body-sm text-body-sm">
-<span class="text-on-surface">1x Vé Trẻ em (6 - 15 tuổi)</span>
-<span class="text-primary font-semibold">30.000 đ</span>
-</div>
-<div class="flex items-center justify-between font-body-sm text-body-sm">
-<span class="text-on-surface">1x Vé Học sinh - Sinh viên</span>
-<span class="text-primary font-semibold">40.000 đ</span>
-</div>
-<div class="hidden items-center justify-between font-body-sm text-body-sm" id="intl-summary-line">
-<span class="text-on-surface"><span id="intl-count">0</span>x Vé Quốc tế & Audio</span>
-<span class="text-primary font-semibold" id="intl-cost">0 đ</span>
-</div>
+<div id="sumLines" class="space-y-2.5"></div>
 <div class="flex items-center justify-between font-body-sm text-body-sm pt-2 text-on-surface-variant">
 <span class="flex items-center gap-1.5">
 <span class="material-symbols-outlined text-[16px] text-tertiary">headphones</span>
@@ -518,16 +249,16 @@
 <div class="flex items-baseline justify-between">
 <div>
 <span class="font-body-md text-body-md text-on-surface font-semibold">Tổng thanh toán</span>
-<span class="font-label-sm text-label-sm text-on-surface-variant block">(Đã bao gồm thuế GTGT 8%)</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant block">(Đã bao gồm thuế GTGT)</span>
 </div>
 <div class="text-right">
-<span class="font-headline-lg text-headline-lg text-primary font-bold tracking-tight" id="order-grand-total">190.000</span>
+<span class="font-headline-lg text-headline-lg text-primary font-bold tracking-tight" id="order-grand-total">0</span>
 <span class="font-title-md text-title-md text-primary font-bold">VNĐ</span>
 </div>
 </div>
 </div>
 <!-- Primary CTA Button -->
-<a class="w-full flex items-center justify-center gap-3 py-4 px-6 rounded-xl bg-primary hover:bg-primary-container text-on-primary font-label-lg text-label-lg font-bold shadow-lg shadow-primary/20 transition-all hover:scale-[1.01] group" href="checkout.html">
+<a class="w-full flex items-center justify-center gap-3 py-4 px-6 rounded-xl bg-primary hover:bg-primary-container text-on-primary font-label-lg text-label-lg font-bold shadow-lg shadow-primary/20 transition-all hover:scale-[1.01] group" href="checkout.html" id="toCheckout">
 <span>TIẾP TỤC ĐẾN BƯỚC THANH TOÁN</span>
 <span class="material-symbols-outlined text-[20px] text-secondary-fixed group-hover:translate-x-1 transition-transform">arrow_forward</span>
 </a>
@@ -578,6 +309,11 @@
   <script src="../js/components/notification.js"></script>
   <script src="../js/components/public-navbar.js"></script>
   <script src="../js/components/footer.js"></script>
+  <script src="../js/services/mock/museum.mock.js"></script>
+  <script src="../js/services/museum.service.js"></script>
+  <script src="../js/services/ticket.service.js"></script>
+  <script src="../js/services/timeslot.service.js"></script>
+  <script src="../js/services/booking.service.js"></script>
   <script src="../js/pages/ticket-selection.js"></script>
 </body>
 </html>

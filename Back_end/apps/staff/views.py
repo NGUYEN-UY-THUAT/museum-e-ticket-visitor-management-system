@@ -1,14 +1,15 @@
 """API phía cán bộ tại cổng và quầy. Trừ đăng nhập, mọi API cần token cán bộ (Authorization: Bearer <token>)."""
 from rest_framework import status
 from rest_framework.decorators import api_view, authentication_classes, permission_classes
+from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 
 from apps.tickets.views import with_qr
 
 from . import services
 from .authentication import IsStaff, StaffJWTAuthentication
-from .serializers import (CounterCancelSerializer, CounterChangeSerializer, CounterSaleSerializer, GroupCheckinSerializer,
-                          GroupUpdateSerializer, LoginSerializer, NoteSerializer, ScanSerializer)
+from .serializers import (CounterCancelSerializer, CounterChangeSerializer, CounterSaleSerializer, EventCheckinSerializer,
+                          GroupCheckinSerializer, GroupUpdateSerializer, LoginSerializer, NoteSerializer, ScanSerializer)
 
 
 def valid(serializer_class, request):
@@ -155,3 +156,28 @@ def ticket_request_approve(request, pk):
 def ticket_request_reject(request, pk):
     """POST /api/staff/ticket-requests/<id>/reject {reason}"""
     return Response(services.reject_request(pk, me_of(request), valid(NoteSerializer, request)["text"]), status=status.HTTP_200_OK)
+
+
+# ---------------------------------------------------------------- Điểm danh sự kiện
+@staff_api(["GET"])
+def event_registrations(request):
+    """GET /api/staff/event-registrations?event_id=&keyword= — danh sách đăng ký của 1 sự kiện"""
+    p = request.query_params
+    try:
+        event_id = int(p.get("event_id", ""))
+    except ValueError:
+        raise ValidationError({"event_id": "Vui lòng chọn sự kiện"})
+    return Response(services.list_event_registrations(event_id, p.get("keyword", "")))
+
+
+@staff_api(["POST"])
+def event_checkin(request):
+    """POST /api/staff/event-checkins {code, event_id} — quét QR / nhập mã đăng ký"""
+    d = valid(EventCheckinSerializer, request)
+    return Response(services.event_checkin(d["code"], d["event_id"]))
+
+
+@staff_api(["POST"])
+def event_checkin_undo(request, pk):
+    """POST /api/staff/event-registrations/<id>/undo-checkin — hoàn tác điểm danh"""
+    return Response(services.undo_event_checkin(pk))

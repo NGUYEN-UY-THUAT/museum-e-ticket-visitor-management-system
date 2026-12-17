@@ -34,13 +34,22 @@ window.AuthService = {
   isAdmin() {
     return this.user()?.role === APP_CONFIG.ROLES.ADMIN;
   },
-  /** Gọi đầu mỗi trang quản trị */
-  requireAuth(adminOnly = false) {
+  /** Quản lý hoặc quản trị viên: được sửa danh mục, sự kiện, khảo sát, xem thống kê */
+  isManager() {
+    return [APP_CONFIG.ROLES.ADMIN, APP_CONFIG.ROLES.MANAGER].includes(this.user()?.role);
+  },
+  /** level: undefined (mọi cán bộ) | "manager" | "admin" */
+  canAccess(level) {
+    if (!level) return true;
+    return level === "admin" ? this.isAdmin() : this.isManager();
+  },
+  /** Gọi đầu mỗi trang quản trị. level true = "manager" (giữ tương thích mã cũ) */
+  requireAuth(level = false) {
     if (!this.isLoggedIn()) {
       location.href = "account-login.html";
       return false;
     }
-    if (adminOnly && !this.isAdmin()) {
+    if (level && !this.canAccess(level === true ? "manager" : level)) {
       location.href = "dashboard.html";
       return false;
     }

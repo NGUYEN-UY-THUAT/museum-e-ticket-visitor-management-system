@@ -72,3 +72,10 @@ class GroupUpdateSerializer(GroupSerializer):
     """PUT /api/staff/groups/<id> — cán bộ sửa thông tin đoàn (gửi trường nào sửa trường đó)."""
 
     email = serializers.EmailField(required=False, allow_blank=True, error_messages={"invalid": "Email không hợp lệ"})
+
+
+class EventCheckinSerializer(serializers.Serializer):
+    """POST /api/staff/event-checkins {code, event_id}"""
+
+    code = serializers.CharField(max_length=500)
+    event_id = serializers.IntegerField(min_value=1)

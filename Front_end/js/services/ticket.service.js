@@ -5,7 +5,14 @@ const ticketCode = (t) => encodeURIComponent(t.code);
 
 window.TicketService = {
   types: async () => (await ApiService.get(API_CONFIG.ENDPOINTS.TICKET_TYPES)).sort((a, b) => a.id - b.id),
-  saveType: (t) => (t.id ? ApiService.put(`${API_CONFIG.ENDPOINTS.TICKET_TYPES}/${t.id}`, t) : ApiService.post(API_CONFIG.ENDPOINTS.TICKET_TYPES, t)),
+  /** Trang quản trị: cả loại vé đã ngừng bán (USE_MOCK = false: /manager/ticket-types) */
+  adminTypes: async () => (await ApiService.get(API_CONFIG.USE_MOCK ? API_CONFIG.ENDPOINTS.TICKET_TYPES : API_CONFIG.ENDPOINTS.MANAGER_TICKET_TYPES)).sort((a, b) => a.id - b.id),
+  saveType(t) {
+    const E = API_CONFIG.USE_MOCK ? API_CONFIG.ENDPOINTS.TICKET_TYPES : API_CONFIG.ENDPOINTS.MANAGER_TICKET_TYPES;
+    const { id, created_at: _c, ...body } = t;
+    if (!API_CONFIG.USE_MOCK) body.active = !!Number(body.active ?? 1);
+    return id ? ApiService.put(`${E}/${id}`, API_CONFIG.USE_MOCK ? t : body) : ApiService.post(E, API_CONFIG.USE_MOCK ? t : body);
+  },
   list: (filter = {}) => ApiService.get(STAFF_API() ? API_CONFIG.ENDPOINTS.STAFF_TICKETS : API_CONFIG.ENDPOINTS.TICKETS, filter),
   get: (id) => ApiService.get(`${API_CONFIG.ENDPOINTS.TICKETS}/${id}`),
   async findByCode(code) {

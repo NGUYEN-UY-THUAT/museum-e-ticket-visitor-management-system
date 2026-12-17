@@ -10,13 +10,13 @@
 
   try {
     const [tickets, checkins, events, groups, surveys, requests] = await Promise.all([
-      TicketService.list(), TicketService.checkins(), EventService.list(), VisitorService.list(), SurveyService.list(), TicketService.requests({ status: "pending" }),
+      TicketService.list(), TicketService.checkins(), EventService.list(), VisitorService.list(), AuthService.isManager() ? SurveyService.list() : Promise.resolve(null), TicketService.requests({ status: "pending" }),
     ]);
     const todayTickets = tickets.filter((t) => t.visit_date === today && ["paid", "used"].includes(t.status));
     const visitors = todayTickets.reduce((s, t) => s + Number(t.quantity), 0);
     const inside = todayTickets.filter((t) => t.status === "used").reduce((s, t) => s + Number(t.quantity), 0);
     const revenue = tickets.filter((t) => ["paid", "used"].includes(t.status) && String(t.created_at).slice(0, 10) === today).reduce((s, t) => s + Number(t.total), 0);
-    const sv = SurveyService.summary(surveys);
+    const sv = SurveyService.summary(surveys || []);
     const pendingGroups = groups.filter((g) => g.status === "pending");
     const unpaid = tickets.filter((t) => t.status === "pending");
 
@@ -24,7 +24,7 @@
       AdminUI.stat("Khách tham quan hôm nay", "groups", Format.number(visitors), `${todayTickets.length} vé có ngày tham quan hôm nay`) +
       AdminUI.stat("Đã vào cổng", "how_to_reg", Format.number(inside), visitors ? `${Math.round((inside / visitors) * 100)}% khách đã đến` : "Chưa có khách", "adm-stat--ok") +
       AdminUI.stat("Doanh thu đặt trong ngày", "payments", Format.currency(revenue), "Vé đã thanh toán") +
-      AdminUI.stat("Mức hài lòng", "sentiment_satisfied", Math.round(sv.satisfied * 100) + "%", `${sv.count} phản hồi khảo sát, ≥ 4 sao`);
+      (surveys ? AdminUI.stat("Mức hài lòng", "sentiment_satisfied", Math.round(sv.satisfied * 100) + "%", `${sv.count} phản hồi khảo sát, ≥ 4 sao`) : AdminUI.stat("Sự kiện sắp tới", "event", Format.number(events.filter((e) => e.status === "upcoming").length), "Đang nhận đăng ký"));
 
     const todo = [
       [requests.length, "pending_actions", "Yêu cầu đổi giờ / hủy vé chờ duyệt", "orders.html?tab=request"],

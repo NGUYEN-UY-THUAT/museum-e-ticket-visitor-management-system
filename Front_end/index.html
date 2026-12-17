@@ -63,21 +63,14 @@
 </div>
 <!-- QUICK BOOKING BAR (Elevated White Slab) -->
 <div class="relative bg-surface-container-lowest rounded-xl p-5 lg:p-7 shadow-[0_8px_30px_rgb(31,58,95,0.08)] mb-14">
-<form class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-4 items-center">
+<form class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-4 items-center" id="hbForm">
 <!-- Step 1: Museum Select -->
 <div class="lg:col-span-4 flex flex-col gap-1.5 p-3 rounded-lg bg-surface-container-low hover:bg-surface-container transition-colors">
 <label class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider flex items-center gap-1.5 font-semibold">
 <span class="material-symbols-outlined text-[17px] text-secondary">museum</span>
               Chọn bảo tàng
             </label>
-<select class="w-full bg-transparent font-title-md text-title-md text-primary font-medium focus:outline-none cursor-pointer">
-<option value="vn-history">Bảo tàng Lịch sử Quốc gia (Hà Nội)</option>
-<option value="vn-finearts">Bảo tàng Mỹ thuật Việt Nam (Hà Nội)</option>
-<option value="vn-ethnology">Bảo tàng Dân tộc học Việt Nam (Hà Nội)</option>
-<option value="hue-relics">Bảo tàng Cổ vật Cung đình Huế</option>
-<option value="cham-sculpture">Bảo tàng Điêu khắc Chăm (Đà Nẵng)</option>
-<option value="hcm-history">Bảo tàng Lịch sử TP. Hồ Chí Minh</option>
-</select>
+<select class="w-full bg-transparent font-title-md text-title-md text-primary font-medium focus:outline-none cursor-pointer" id="hbMuseum"></select>
 </div>
 <!-- Step 2: Date Picker -->
 <div class="lg:col-span-3 flex flex-col gap-1.5 p-3 rounded-lg bg-surface-container-low hover:bg-surface-container transition-colors">
@@ -85,7 +78,7 @@
 <span class="material-symbols-outlined text-[17px] text-secondary">calendar_today</span>
               Ngày tham quan
             </label>
-<input class="w-full bg-transparent font-title-md text-title-md text-primary font-medium focus:outline-none cursor-pointer" type="date" value="2025-04-15">
+<input class="w-full bg-transparent font-title-md text-title-md text-primary font-medium focus:outline-none cursor-pointer" type="date" id="hbDate">
 </div>
 <!-- Step 3: Visitor / Ticket Category -->
 <div class="lg:col-span-3 flex flex-col gap-1.5 p-3 rounded-lg bg-surface-container-low hover:bg-surface-container transition-colors">
@@ -93,17 +86,11 @@
 <span class="material-symbols-outlined text-[17px] text-secondary">group</span>
               Số lượng & Loại vé
             </label>
-<select class="w-full bg-transparent font-title-md text-title-md text-primary font-medium focus:outline-none cursor-pointer">
-<option>1 Người lớn (40.000đ)</option>
-<option>2 Người lớn + 1 Trẻ em</option>
-<option>Gia đình (4 người tiêu chuẩn)</option>
-<option>Học sinh / Sinh viên (20.000đ)</option>
-<option>Đoàn trên 10 khách (Ưu đãi 15%)</option>
-</select>
+<select class="w-full bg-transparent font-title-md text-title-md text-primary font-medium focus:outline-none cursor-pointer" id="hbType"></select>
 </div>
 <!-- CTA Button -->
 <div class="lg:col-span-2 flex items-center h-full">
-<a class="w-full h-full min-h-[56px] px-6 py-3.5 rounded-xl bg-primary text-on-primary hover:bg-primary-container font-label-lg text-label-lg flex items-center justify-center gap-2 shadow-md hover:shadow-lg transition-all duration-200" href="pages/ticket-selection.html">
+<a class="w-full h-full min-h-[56px] px-6 py-3.5 rounded-xl bg-primary text-on-primary hover:bg-primary-container font-label-lg text-label-lg flex items-center justify-center gap-2 shadow-md hover:shadow-lg transition-all duration-200" href="pages/ticket-selection.html" id="hbGo">
 <span class="material-symbols-outlined text-[20px] text-secondary-fixed">confirmation_number</span>
 <span class="font-semibold tracking-wide">Đặt vé ngay</span>
 </a>
@@ -148,7 +135,7 @@
               Nơi gìn giữ hơn 200.000 tài liệu, hiện vật lịch sử từ thời tiền sử đến năm 1945, nổi bật với Trống đồng Ngọc Lũ và kiến trúc giao thoa Đông - Tây tuyệt mỹ.
             </p>
 <div class="flex items-center gap-4">
-<a class="inline-flex items-center gap-2 font-label-lg text-label-lg text-secondary-fixed hover:text-surface-lowest font-semibold" href="pages/museum-detail.html">
+<a class="inline-flex items-center gap-2 font-label-lg text-label-lg text-secondary-fixed hover:text-surface-lowest font-semibold" href="pages/museum-detail.html?id=1">
 <span>Khám phá không gian trưng bày</span>
 <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
 </a>
@@ -230,48 +217,42 @@
 <h2 class="font-headline-lg text-headline-lg text-primary font-bold tracking-tight mt-1">Bảo tàng nổi bật</h2>
 </div>
 <a class="inline-flex items-center gap-1.5 font-label-lg text-label-lg text-primary hover:text-secondary transition-colors font-semibold" href="pages/museums.html">
-<span>Xem tất cả 12 bảo tàng thành viên</span>
+<span id="hmAll">Xem tất cả bảo tàng thành viên</span>
 <span class="material-symbols-outlined text-[20px]">chevron_right</span>
 </a>
 </div>
 <!-- 3 Museum Cards -->
 <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
 <!-- Museum 1 -->
-<div class="bg-surface-container-lowest rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col group">
+<div class="bg-surface-container-lowest rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col group" data-museum-card>
 <div class="relative h-56 w-full overflow-hidden">
-<div aria-label="Facade of Vietnam National Museum of History in Hanoi, beautiful yellow French Indochina colonial architecture with octagonal roof, lush tropical trees under clear blue sky." class="w-full h-full bg-cover bg-center transition-transform duration-700 group-hover:scale-105 home-photo-4" role="img">
+<div aria-label="Ảnh bảo tàng" class="w-full h-full bg-cover bg-center transition-transform duration-700 group-hover:scale-105 home-photo-4" data-f="img" role="img">
 </div>
 <div class="absolute top-3 right-3 px-3 py-1 rounded-full bg-surface-container-lowest/90 backdrop-blur-md text-primary font-label-sm text-label-sm font-semibold flex items-center gap-1">
 <span class="material-symbols-outlined text-[15px] text-secondary">star</span>
-<span>4.9 (1.2k)</span>
+<span data-f="rating"></span>
 </div>
-<div class="absolute bottom-3 left-3 px-2.5 py-1 rounded-md bg-primary/85 text-surface-container-lowest font-label-sm text-label-sm">
-              Tràng Tiền, Hà Nội
-            </div>
+<div class="absolute bottom-3 left-3 px-2.5 py-1 rounded-md bg-primary/85 text-surface-container-lowest font-label-sm text-label-sm" data-f="city"></div>
 </div>
 <div class="p-6 flex-1 flex flex-col justify-between">
 <div>
 <div class="flex items-center gap-2 text-on-surface-variant font-label-sm text-label-sm mb-2">
 <span class="material-symbols-outlined text-[16px]">schedule</span>
-<span>08:00 - 17:00 (Thứ 3 - Chủ nhật)</span>
+<span data-f="hours"></span>
 </div>
-<h3 class="font-title-md text-title-md text-primary font-bold group-hover:text-secondary transition-colors">
-                Bảo tàng Lịch sử Quốc gia
-              </h3>
-<p class="font-body-sm text-body-sm text-on-surface-variant mt-2 line-clamp-2">
-                Lưu giữ bảo vật quốc gia từ Văn hóa Đông Sơn, Điêu khắc Chăm Pa đến triều đại phong kiến Việt Nam.
-              </p>
+<h3 class="font-title-md text-title-md text-primary font-bold group-hover:text-secondary transition-colors" data-f="name"></h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-2 line-clamp-2" data-f="desc"></p>
 </div>
 <div class="mt-6 pt-4 bg-surface-container-low/50 -mx-6 -mb-6 p-6 flex items-center justify-between">
 <div>
-<span class="font-label-sm text-label-sm text-on-surface-variant">Vé tiêu chuẩn</span>
-<p class="font-title-md text-title-md text-primary font-bold">40.000đ <span class="text-xs text-on-surface-variant font-normal">/ lượt</span></p>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Giá vé từ</span>
+<p class="font-title-md text-title-md text-primary font-bold"><span data-f="price">—</span> <span class="text-xs text-on-surface-variant font-normal">/ lượt</span></p>
 </div>
 <div class="flex items-center gap-2">
-<a class="px-3.5 py-2 rounded-xl bg-surface-container-high hover:bg-surface-container font-label-sm text-label-sm text-primary font-medium transition-colors" href="pages/museum-detail.html">
+<a class="px-3.5 py-2 rounded-xl bg-surface-container-high hover:bg-surface-container font-label-sm text-label-sm text-primary font-medium transition-colors" href="pages/museum-detail.html" data-f="detail">
                   Chi tiết
                 </a>
-<a class="px-3.5 py-2 rounded-xl bg-primary hover:bg-primary-container text-on-primary font-label-sm text-label-sm font-semibold shadow-sm transition-colors" href="pages/ticket-selection.html">
+<a class="px-3.5 py-2 rounded-xl bg-primary hover:bg-primary-container text-on-primary font-label-sm text-label-sm font-semibold shadow-sm transition-colors" href="pages/ticket-selection.html" data-f="book">
                   Đặt vé
                 </a>
 </div>
@@ -279,41 +260,35 @@
 </div>
 </div>
 <!-- Museum 2 -->
-<div class="bg-surface-container-lowest rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col group">
+<div class="bg-surface-container-lowest rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col group" data-museum-card>
 <div class="relative h-56 w-full overflow-hidden">
-<div aria-label="Vietnam National Fine Arts Museum colonial building exterior surrounded by quiet courtyards with marble sculptures and flowering frangipani trees, soft daylight." class="w-full h-full bg-cover bg-center transition-transform duration-700 group-hover:scale-105 home-photo-5" role="img">
+<div aria-label="Ảnh bảo tàng" class="w-full h-full bg-cover bg-center transition-transform duration-700 group-hover:scale-105 home-photo-5" data-f="img" role="img">
 </div>
 <div class="absolute top-3 right-3 px-3 py-1 rounded-full bg-surface-container-lowest/90 backdrop-blur-md text-primary font-label-sm text-label-sm font-semibold flex items-center gap-1">
 <span class="material-symbols-outlined text-[15px] text-secondary">star</span>
-<span>4.8 (980)</span>
+<span data-f="rating"></span>
 </div>
-<div class="absolute bottom-3 left-3 px-2.5 py-1 rounded-md bg-primary/85 text-surface-container-lowest font-label-sm text-label-sm">
-              Nguyễn Thái Học, Hà Nội
-            </div>
+<div class="absolute bottom-3 left-3 px-2.5 py-1 rounded-md bg-primary/85 text-surface-container-lowest font-label-sm text-label-sm" data-f="city"></div>
 </div>
 <div class="p-6 flex-1 flex flex-col justify-between">
 <div>
 <div class="flex items-center gap-2 text-on-surface-variant font-label-sm text-label-sm mb-2">
 <span class="material-symbols-outlined text-[16px]">schedule</span>
-<span>08:30 - 17:00 (Hàng ngày)</span>
+<span data-f="hours"></span>
 </div>
-<h3 class="font-title-md text-title-md text-primary font-bold group-hover:text-secondary transition-colors">
-                Bảo tàng Mỹ thuật Việt Nam
-              </h3>
-<p class="font-body-sm text-body-sm text-on-surface-variant mt-2 line-clamp-2">
-                Không gian nghệ thuật hàn lâm với bộ sưu tập tượng Phật bà Quan Âm nghìn mắt nghìn tay và mỹ thuật Đông Dương.
-              </p>
+<h3 class="font-title-md text-title-md text-primary font-bold group-hover:text-secondary transition-colors" data-f="name"></h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-2 line-clamp-2" data-f="desc"></p>
 </div>
 <div class="mt-6 pt-4 bg-surface-container-low/50 -mx-6 -mb-6 p-6 flex items-center justify-between">
 <div>
-<span class="font-label-sm text-label-sm text-on-surface-variant">Vé tiêu chuẩn</span>
-<p class="font-title-md text-title-md text-primary font-bold">40.000đ <span class="text-xs text-on-surface-variant font-normal">/ lượt</span></p>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Giá vé từ</span>
+<p class="font-title-md text-title-md text-primary font-bold"><span data-f="price">—</span> <span class="text-xs text-on-surface-variant font-normal">/ lượt</span></p>
 </div>
 <div class="flex items-center gap-2">
-<a class="px-3.5 py-2 rounded-xl bg-surface-container-high hover:bg-surface-container font-label-sm text-label-sm text-primary font-medium transition-colors" href="pages/museum-detail.html">
+<a class="px-3.5 py-2 rounded-xl bg-surface-container-high hover:bg-surface-container font-label-sm text-label-sm text-primary font-medium transition-colors" href="pages/museum-detail.html" data-f="detail">
                   Chi tiết
                 </a>
-<a class="px-3.5 py-2 rounded-xl bg-primary hover:bg-primary-container text-on-primary font-label-sm text-label-sm font-semibold shadow-sm transition-colors" href="pages/ticket-selection.html">
+<a class="px-3.5 py-2 rounded-xl bg-primary hover:bg-primary-container text-on-primary font-label-sm text-label-sm font-semibold shadow-sm transition-colors" href="pages/ticket-selection.html" data-f="book">
                   Đặt vé
                 </a>
 </div>
@@ -321,41 +296,35 @@
 </div>
 </div>
 <!-- Museum 3 -->
-<div class="bg-surface-container-lowest rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col group">
+<div class="bg-surface-container-lowest rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col group" data-museum-card>
 <div class="relative h-56 w-full overflow-hidden">
-<div aria-label="Vietnam Museum of Ethnology Drum Bronze shaped modern building with peaceful outdoor ponds, water puppets pavilion, visitors strolling peacefully under shade trees." class="w-full h-full bg-cover bg-center transition-transform duration-700 group-hover:scale-105 home-photo-6" role="img">
+<div aria-label="Ảnh bảo tàng" class="w-full h-full bg-cover bg-center transition-transform duration-700 group-hover:scale-105 home-photo-6" data-f="img" role="img">
 </div>
 <div class="absolute top-3 right-3 px-3 py-1 rounded-full bg-surface-container-lowest/90 backdrop-blur-md text-primary font-label-sm text-label-sm font-semibold flex items-center gap-1">
 <span class="material-symbols-outlined text-[15px] text-secondary">star</span>
-<span>4.9 (2.4k)</span>
+<span data-f="rating"></span>
 </div>
-<div class="absolute bottom-3 left-3 px-2.5 py-1 rounded-md bg-primary/85 text-surface-container-lowest font-label-sm text-label-sm">
-              Nguyễn Văn Huyên, Cầu Giấy
-            </div>
+<div class="absolute bottom-3 left-3 px-2.5 py-1 rounded-md bg-primary/85 text-surface-container-lowest font-label-sm text-label-sm" data-f="city"></div>
 </div>
 <div class="p-6 flex-1 flex flex-col justify-between">
 <div>
 <div class="flex items-center gap-2 text-on-surface-variant font-label-sm text-label-sm mb-2">
 <span class="material-symbols-outlined text-[16px]">schedule</span>
-<span>08:30 - 17:30 (Thứ 3 - Chủ nhật)</span>
+<span data-f="hours"></span>
 </div>
-<h3 class="font-title-md text-title-md text-primary font-bold group-hover:text-secondary transition-colors">
-                Bảo tàng Dân tộc học Việt Nam
-              </h3>
-<p class="font-body-sm text-body-sm text-on-surface-variant mt-2 line-clamp-2">
-                Khám phá văn hóa đa sắc tộc, trải nghiệm múa rối nước dân gian và nhà rông, nhà dài nguyên bản.
-              </p>
+<h3 class="font-title-md text-title-md text-primary font-bold group-hover:text-secondary transition-colors" data-f="name"></h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-2 line-clamp-2" data-f="desc"></p>
 </div>
 <div class="mt-6 pt-4 bg-surface-container-low/50 -mx-6 -mb-6 p-6 flex items-center justify-between">
 <div>
-<span class="font-label-sm text-label-sm text-on-surface-variant">Vé tiêu chuẩn</span>
-<p class="font-title-md text-title-md text-primary font-bold">40.000đ <span class="text-xs text-on-surface-variant font-normal">/ lượt</span></p>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Giá vé từ</span>
+<p class="font-title-md text-title-md text-primary font-bold"><span data-f="price">—</span> <span class="text-xs text-on-surface-variant font-normal">/ lượt</span></p>
 </div>
 <div class="flex items-center gap-2">
-<a class="px-3.5 py-2 rounded-xl bg-surface-container-high hover:bg-surface-container font-label-sm text-label-sm text-primary font-medium transition-colors" href="pages/museum-detail.html">
+<a class="px-3.5 py-2 rounded-xl bg-surface-container-high hover:bg-surface-container font-label-sm text-label-sm text-primary font-medium transition-colors" href="pages/museum-detail.html" data-f="detail">
                   Chi tiết
                 </a>
-<a class="px-3.5 py-2 rounded-xl bg-primary hover:bg-primary-container text-on-primary font-label-sm text-label-sm font-semibold shadow-sm transition-colors" href="pages/ticket-selection.html">
+<a class="px-3.5 py-2 rounded-xl bg-primary hover:bg-primary-container text-on-primary font-label-sm text-label-sm font-semibold shadow-sm transition-colors" href="pages/ticket-selection.html" data-f="book">
                   Đặt vé
                 </a>
 </div>
@@ -372,7 +341,7 @@
 <div>
 <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-secondary-container/40 text-secondary font-label-sm text-label-sm font-bold uppercase tracking-wider mb-2">
 <span class="material-symbols-outlined text-[16px]">event</span>
-            Mùa triển lãm quý II / 2025
+Sự kiện sắp diễn ra
           </div>
 <h2 class="font-headline-lg text-headline-lg text-primary font-bold tracking-tight">Sự kiện & Triển lãm đặc biệt</h2>
 </div>
@@ -383,117 +352,99 @@
 <!-- Events List / Cards -->
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
 <!-- Event 1 -->
-<div class="bg-surface-container-lowest rounded-xl overflow-hidden shadow-sm flex flex-col justify-between">
+<div class="bg-surface-container-lowest rounded-xl overflow-hidden shadow-sm flex flex-col justify-between" data-event-card>
 <div>
 <div class="relative h-48 w-full overflow-hidden">
-<div aria-label="Exquisite Imperial Gold treasures exhibition with golden bowls, dragon seals, and imperial jade relics behind glass showcase in dimly lit museum room." class="w-full h-full bg-cover bg-center home-photo-7" role="img">
+<div aria-label="Ảnh sự kiện" class="w-full h-full bg-cover bg-center home-photo-7" data-f="img" role="img">
 </div>
-<span class="absolute top-3 left-3 px-3 py-1 rounded-full bg-secondary text-surface-lowest font-label-sm text-label-sm font-semibold">
-                Sắp hết chỗ (8 vé)
-              </span>
+<span class="absolute top-3 left-3 px-3 py-1 rounded-full bg-secondary text-surface-lowest font-label-sm text-label-sm font-semibold" data-f="badge"></span>
 </div>
 <div class="p-6">
 <div class="flex items-center gap-2 text-secondary font-label-sm text-label-sm font-semibold mb-2">
 <span class="material-symbols-outlined text-[16px]">calendar_month</span>
-<span>15/04 - 30/05/2025 • Khung 09:30 & 14:30</span>
+<span data-f="when"></span>
 </div>
-<h3 class="font-title-md text-title-md text-primary font-bold leading-snug">
-                Triển lãm Chuyên đề: Báu vật Hoàng cung Thăng Long
-              </h3>
-<p class="font-body-sm text-body-sm text-on-surface-variant mt-2">
-                Chiêm ngưỡng bộ sưu tập 60 cổ vật kim hoàn triều Lý - Trần được phục dựng kỹ thuật số 3D hologram.
-              </p>
+<h3 class="font-title-md text-title-md text-primary font-bold leading-snug" data-f="title"></h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-2" data-f="desc"></p>
 <div class="mt-4 flex items-center gap-2 text-on-surface-variant font-label-sm text-label-sm">
 <span class="material-symbols-outlined text-[16px]">location_on</span>
-<span>Phòng Chuyên đề 1 - Bảo tàng Lịch sử Quốc gia</span>
+<span data-f="place"></span>
 </div>
 </div>
 </div>
 <div class="p-6 pt-0">
 <div class="pt-4 flex items-center justify-between">
 <div>
-<span class="font-label-sm text-label-sm text-on-surface-variant">Phụ thu chuyên đề</span>
-<p class="font-title-md text-title-md text-primary font-bold">80.000đ</p>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Phí tham dự</span>
+<p class="font-title-md text-title-md text-primary font-bold">Miễn phí</p>
 </div>
-<a class="px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-container text-on-primary font-label-sm text-label-sm font-semibold transition-colors" href="pages/event-detail.html">
+<a class="px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-container text-on-primary font-label-sm text-label-sm font-semibold transition-colors" href="pages/event-detail.html" data-f="link">
                 Đăng ký ngay
               </a>
 </div>
 </div>
 </div>
 <!-- Event 2 -->
-<div class="bg-surface-container-lowest rounded-xl overflow-hidden shadow-sm flex flex-col justify-between">
+<div class="bg-surface-container-lowest rounded-xl overflow-hidden shadow-sm flex flex-col justify-between" data-event-card>
 <div>
 <div class="relative h-48 w-full overflow-hidden">
-<div aria-label="Artisans teaching pottery carving Dong Son bronze drum bird patterns on ceramic clay vessel, traditional craft workshop with natural sunlight." class="w-full h-full bg-cover bg-center home-photo-8" role="img">
+<div aria-label="Ảnh sự kiện" class="w-full h-full bg-cover bg-center home-photo-8" data-f="img" role="img">
 </div>
-<span class="absolute top-3 left-3 px-3 py-1 rounded-full bg-error text-on-error font-label-sm text-label-sm font-semibold">
-                Còn 3 chỗ cuối
-              </span>
+<span class="absolute top-3 left-3 px-3 py-1 rounded-full bg-error text-on-error font-label-sm text-label-sm font-semibold" data-f="badge"></span>
 </div>
 <div class="p-6">
 <div class="flex items-center gap-2 text-secondary font-label-sm text-label-sm font-semibold mb-2">
 <span class="material-symbols-outlined text-[16px]">calendar_month</span>
-<span>Thứ Bảy hàng tuần • 14:00 - 16:30</span>
+<span data-f="when"></span>
 </div>
-<h3 class="font-title-md text-title-md text-primary font-bold leading-snug">
-                Workshop: Nghệ thuật Gốm & Hoa văn Trống Đồng
-              </h3>
-<p class="font-body-sm text-body-sm text-on-surface-variant mt-2">
-                Tự tay khắc họa tiết chim Lạc, mặt trời 14 tia trên sản phẩm gốm mộc dưới sự hướng dẫn của nghệ nhân di sản.
-              </p>
+<h3 class="font-title-md text-title-md text-primary font-bold leading-snug" data-f="title"></h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-2" data-f="desc"></p>
 <div class="mt-4 flex items-center gap-2 text-on-surface-variant font-label-sm text-label-sm">
 <span class="material-symbols-outlined text-[16px]">location_on</span>
-<span>Xưởng sáng tạo - Bảo tàng Dân tộc học</span>
+<span data-f="place"></span>
 </div>
 </div>
 </div>
 <div class="p-6 pt-0">
 <div class="pt-4 flex items-center justify-between">
 <div>
-<span class="font-label-sm text-label-sm text-on-surface-variant">Chi phí trọn gói</span>
-<p class="font-title-md text-title-md text-primary font-bold">150.000đ</p>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Phí tham dự</span>
+<p class="font-title-md text-title-md text-primary font-bold">Miễn phí</p>
 </div>
-<a class="px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-container text-on-primary font-label-sm text-label-sm font-semibold transition-colors" href="pages/event-detail.html">
+<a class="px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-container text-on-primary font-label-sm text-label-sm font-semibold transition-colors" href="pages/event-detail.html" data-f="link">
                 Giữ chỗ trải nghiệm
               </a>
 </div>
 </div>
 </div>
 <!-- Event 3 -->
-<div class="bg-surface-container-lowest rounded-xl overflow-hidden shadow-sm flex flex-col justify-between">
+<div class="bg-surface-container-lowest rounded-xl overflow-hidden shadow-sm flex flex-col justify-between" data-event-card>
 <div>
 <div class="relative h-48 w-full overflow-hidden">
-<div aria-label="Atmospheric nocturnal light projection mapping showing ancient Vietnamese mythologies and historical dynasties on heritage building facade in Hanoi evening, mesmerizing blue and gold hues." class="w-full h-full bg-cover bg-center home-photo-9" role="img">
+<div aria-label="Ảnh sự kiện" class="w-full h-full bg-cover bg-center home-photo-9" data-f="img" role="img">
 </div>
-<span class="absolute top-3 left-3 px-3 py-1 rounded-full bg-primary-container text-surface-container-lowest font-label-sm text-label-sm font-semibold">
-                Vé giới hạn ban đêm
-              </span>
+<span class="absolute top-3 left-3 px-3 py-1 rounded-full bg-primary-container text-surface-container-lowest font-label-sm text-label-sm font-semibold" data-f="badge"></span>
 </div>
 <div class="p-6">
 <div class="flex items-center gap-2 text-secondary font-label-sm text-label-sm font-semibold mb-2">
 <span class="material-symbols-outlined text-[16px]">calendar_month</span>
-<span>Thứ Sáu & Thứ Bảy • 19:30 - 21:00</span>
+<span data-f="when"></span>
 </div>
-<h3 class="font-title-md text-title-md text-primary font-bold leading-snug">
-                Đêm Di sản: Trình diễn Ánh sáng “Ký ức Ngàn năm”
-              </h3>
-<p class="font-body-sm text-body-sm text-on-surface-variant mt-2">
-                Khám phá không gian bảo tàng về đêm với công nghệ 3D Mapping và hòa tấu nhã nhạc cung đình lắng đọng.
-              </p>
+<h3 class="font-title-md text-title-md text-primary font-bold leading-snug" data-f="title"></h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-2" data-f="desc"></p>
 <div class="mt-4 flex items-center gap-2 text-on-surface-variant font-label-sm text-label-sm">
 <span class="material-symbols-outlined text-[16px]">location_on</span>
-<span>Sân vườn Đại sảnh - Bảo tàng Mỹ thuật Việt Nam</span>
+<span data-f="place"></span>
 </div>
 </div>
 </div>
 <div class="p-6 pt-0">
 <div class="pt-4 flex items-center justify-between">
 <div>
-<span class="font-label-sm text-label-sm text-on-surface-variant">Vé tham quan đêm</span>
-<p class="font-title-md text-title-md text-primary font-bold">120.000đ</p>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Phí tham dự</span>
+<p class="font-title-md text-title-md text-primary font-bold">Miễn phí</p>
 </div>
-<a class="px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-container text-on-primary font-label-sm text-label-sm font-semibold transition-colors" href="pages/event-detail.html">
+<a class="px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-container text-on-primary font-label-sm text-label-sm font-semibold transition-colors" href="pages/event-detail.html" data-f="link">
                 Đặt vé đêm
               </a>
 </div>
@@ -756,6 +707,11 @@
   <script src="js/services/api.service.js"></script>
   <script src="js/services/auth.service.js"></script>
   <script src="js/services/customer.service.js"></script>
+  <script src="js/services/mock/museum.mock.js"></script>
+  <script src="js/services/museum.service.js"></script>
+  <script src="js/services/ticket.service.js"></script>
+  <script src="js/services/event.service.js"></script>
+  <script src="js/services/booking.service.js"></script>
   <script src="js/components/notification.js"></script>
   <script src="js/components/public-navbar.js"></script>
   <script src="js/components/footer.js"></script>
