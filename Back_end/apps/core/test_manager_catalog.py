@@ -7,7 +7,7 @@ class ManagerCatalogTests(ApiTestCase):
     def login_manager(self, role="manager", active=True):
         user = Repository("users").create({"role": role, "is_active": active})
         token = AccessToken()
-        token["role"] = "manager"
+        token["role"] = role
         token["staff_id"] = user["id"]
         self.client.credentials(HTTP_AUTHORIZATION="Bearer " + str(token))
 
@@ -18,6 +18,10 @@ class ManagerCatalogTests(ApiTestCase):
         for role, active in (("staff", True), ("manager", False)):
             self.login_manager(role, active)
             self.assertEqual(self.client.get("/api/manager/museums").status_code, 401)
+
+    def test_admin_can_list(self):
+        self.login_manager("admin")
+        self.assertEqual(self.client.get("/api/manager/museums").status_code, 200)
 
     def test_manager_can_list(self):
         self.login_manager()

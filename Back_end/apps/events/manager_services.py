@@ -1,4 +1,5 @@
 """Manager operations on the same event data used by visitor registration."""
+import re
 from django.utils import timezone
 from apps.core.exceptions import BusinessError, NotFound
 from apps.core.utils import normalize_text
@@ -69,6 +70,9 @@ def delete_event(pk):
         services.events.delete(pk)
 
 
+EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+
+
 def list_registrations(filters):
     event = services.get_event(filters["event_id"])
     rows = services.registrations.filter(event_id=event["id"])
@@ -78,7 +82,7 @@ def list_registrations(filters):
 
     raw_keyword = (filters.get("keyword") or "").strip()
 
-    if "@" in raw_keyword:
+    if EMAIL_RE.match(raw_keyword):
         rows = [
             r for r in rows
             if str(r.get("email") or "").strip().casefold()

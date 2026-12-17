@@ -68,6 +68,9 @@ class ManagerEventTests(ApiTestCase):
         self.assertEqual(len(r.data), 1)
         self.assertEqual(r.data[0]["email"], "an@gmail.com")
         self.assertEqual(self.client.get("/api/manager/event-registrations").status_code, 400)
+        r = self.client.get("/api/manager/event-registrations", {"event_id": 1, "keyword": "@gmail"})
+        self.assertTrue(len(r.data) >= 1)
+        self.assertTrue(all("@gmail" in x["email"] for x in r.data))
 
 
     def test_optional_checkin_filter(self):
