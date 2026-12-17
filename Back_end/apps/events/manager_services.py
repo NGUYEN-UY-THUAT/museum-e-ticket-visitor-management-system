@@ -72,10 +72,21 @@ def delete_event(pk):
 def list_registrations(filters):
     event = services.get_event(filters["event_id"])
     rows = services.registrations.filter(event_id=event["id"])
-    if "checked_in" in filters:
-        rows = [r for r in rows if bool(r.get("checked_in")) == filters["checked_in"]]
-    keyword = normalize_text(filters.get("keyword"))
-    if keyword:
-        rows = [r for r in rows if keyword in normalize_text(
-            f"{r.get('full_name', '')} {r.get('email', '')} {r.get('code', '')} {r.get('phone', '')}")]
+    checked_in = filters.get("checked_in")
+    if checked_in is not None:
+        rows = [r for r in rows if bool(r.get("checked_in")) == checked_in]
+
+    raw_keyword = (filters.get("keyword") or "").strip()
+
+    if "@" in raw_keyword:
+        rows = [
+            r for r in rows
+            if str(r.get("email") or "").strip().casefold()
+            == raw_keyword.casefold()
+        ]
+    else:
+        keyword = normalize_text(raw_keyword)
+        if keyword:
+            rows = [r for r in rows if keyword in normalize_text(
+                f"{r.get('full_name', '')} {r.get('email', '')} {r.get('code', '')} {r.get('phone', '')}")]
     return sorted(rows, key=lambda r: r["id"], reverse=True)

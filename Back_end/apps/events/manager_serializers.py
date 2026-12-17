@@ -23,5 +23,5 @@ class ManagerEventQuerySerializer(serializers.Serializer):
 
 class ManagerRegistrationQuerySerializer(serializers.Serializer):
     event_id = serializers.IntegerField(min_value=1)
-    checked_in = serializers.BooleanField(required=False)
+    checked_in = serializers.BooleanField(required=False, allow_null=True, default=None)
     keyword = serializers.CharField(max_length=150, required=False, allow_blank=True)

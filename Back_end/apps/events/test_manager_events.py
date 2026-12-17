@@ -68,3 +68,24 @@ class ManagerEventTests(ApiTestCase):
         self.assertEqual(len(r.data), 1)
         self.assertEqual(r.data[0]["email"], "an@gmail.com")
         self.assertEqual(self.client.get("/api/manager/event-registrations").status_code, 400)
+
+
+    def test_optional_checkin_filter(self):
+        self.login()
+        Repository("event_registrations").update(1, {"checked_in": 1})
+
+        url = "/api/manager/event-registrations"
+
+        r = self.client.get(url, {"event_id": 1})
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(len(r.data), 6)
+
+        r = self.client.get(url, {
+            "event_id": 1, "checked_in": "true"
+        })
+        self.assertEqual(len(r.data), 1)
+
+        r = self.client.get(url, {
+            "event_id": 1, "checked_in": "false"
+        })
+        self.assertEqual(len(r.data), 5)
