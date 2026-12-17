@@ -74,7 +74,7 @@ Object.assign(window.APP_CONFIG, {
     GROUP_BOOKING: "pages/group-booking.html", // Đặt vé đoàn
     SURVEY: "pages/survey.html",               // Khảo sát mức độ hài lòng
     PROFILE: "pages/profile.html",             // Hồ sơ cá nhân & lịch sử đơn
-    TICKET_LOOKUP: "pages/ticket-lookup.html", // Tra cứu vé không cần tài khoản
+    TICKET_LOOKUP: "pages/ticket-lookup.html", // Tra cứu vé (cần đăng nhập tài khoản khách)
     TICKET_CHANGE: "pages/ticket-change.html", // Đổi giờ / hủy vé / hoàn tiền
     ACCOUNT_LOGIN: "pages/account-login.html", // Đăng nhập khách
     ACCOUNT_REGISTER: "pages/account-register.html", // Đăng ký tài khoản khách

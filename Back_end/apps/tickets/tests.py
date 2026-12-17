@@ -66,10 +66,22 @@ class TicketApiTests(ApiTestCase):
         r = self.post(f"/api/tickets/{r.data['code']}/pay")
         self.assertEqual(r.data["status"], "paid")
 
-    def test_lookup(self):
-        self.assertEqual(len(self.client.get("/api/tickets", {"email": "an@gmail.com"}).data), 2)
-        self.assertEqual(len(self.client.get("/api/tickets", {"phone": "0901 234 567"}).data), 2)
-        self.assertEqual(self.client.get("/api/tickets").status_code, 400)
+    def test_no_public_lookup(self):
+        """Chỉ biết email / SĐT hoặc số thứ tự thì không xem được vé của người khác."""
+        self.assertEqual(self.client.get("/api/tickets", {"phone": "0901 234 567"}).status_code, 405)
+        self.assertEqual(self.client.get("/api/tickets", {"email": "an@gmail.com"}).status_code, 405)
+        self.assertEqual(self.client.get("/api/tickets/1").status_code, 404)
+        self.assertEqual(self.client.get("/api/tickets/code/TK7A1X9QZ2").status_code, 200)
+
+    def test_customer_sees_own_tickets(self):
+        r = self.post("/api/customers/login", {"account": "an@gmail.com", "password": "123456"})
+        self.assertEqual(r.status_code, 200, r.data)
+        self.client.credentials(HTTP_AUTHORIZATION="Bearer " + r.data["token"])
+        mine = self.client.get("/api/customers/me/tickets").data
+        self.assertEqual(len(mine), 2)
+        self.assertTrue(all(t["email"] == "an@gmail.com" for t in mine))
+        self.client.credentials()
+        self.assertEqual(self.client.get("/api/customers/me/tickets").status_code, 401)
 
     def test_cancel_request_refund_rate(self):
         # vé TK8R9S1TU2: tham quan sau 6 ngày -> hoàn 100%

@@ -1,5 +1,5 @@
 /* ticket-lookup.js — Tra cứu vé không cần tài khoản (pages/ticket-lookup.html)
-   Tìm theo mã vé (TK...), email hoặc số điện thoại; hiện mã QR và các thao tác tiếp theo. */
+   Bắt buộc đăng nhập tài khoản khách; chỉ tra trong vé của chính tài khoản đó (GET /customers/me/tickets). */
 PublicNavbar.render();
 SiteFooter.render();
 
@@ -56,16 +56,21 @@ SiteFooter.render();
     });
   }
 
+  let mine = null; // vé của tài khoản, tải 1 lần
+
+  /** Lọc vé của mình theo mã vé, tên bảo tàng, loại vé hoặc ngày (dd/mm/yyyy) */
   async function search(keyword) {
     const results = $("results");
-    const list = await TicketService.lookup(keyword);
+    if (!mine) mine = await TicketService.mine();
+    const q = Helpers.normalizeText(keyword);
+    const list = !q ? mine : mine.filter((t) => Helpers.normalizeText(`${t.code} ${t.museum_name || ""} ${t.type_name || ""} ${Format.date(t.visit_date)} ${t.visit_date}`).includes(q));
     $("resultCount").textContent = list.length ? list.length + " vé" : "";
     if (!list.length) {
       results.innerHTML = `
         <div class="hh-card hh-empty">
           <span class="material-symbols-outlined">search_off</span>
-          <p class="font-title-md text-title-md text-primary mt-2">Không tìm thấy vé với “${esc(keyword)}”</p>
-          <p class="font-body-sm text-body-sm mt-1">Kiểm tra lại mã vé, email hoặc số điện thoại, hoặc liên hệ hỗ trợ.</p>
+          <p class="font-title-md text-title-md text-primary mt-2">${q ? `Không có vé nào của bạn khớp “${esc(keyword)}”` : "Tài khoản chưa có vé nào"}</p>
+          <p class="font-body-sm text-body-sm mt-1">Chỉ hiện vé đặt bằng tài khoản này hoặc bằng email của tài khoản.</p>
         </div>`;
       return;
     }
@@ -73,12 +78,27 @@ SiteFooter.render();
     drawQrs();
   }
 
+  /** Chưa đăng nhập: không cho tra cứu, mời đăng nhập rồi quay lại trang này */
+  if (!CustomerService.isLoggedIn()) {
+    form.querySelectorAll("input, button").forEach((el) => (el.disabled = true));
+    const next = "ticket-lookup.html" + location.search;
+    $("results").innerHTML = `
+      <div class="hh-card hh-empty">
+        <span class="material-symbols-outlined">lock</span>
+        <p class="font-title-md text-title-md text-primary mt-2">Vui lòng đăng nhập để tra cứu vé</p>
+        <p class="font-body-sm text-body-sm mt-1">Để bảo vệ mã vé và mã QR, bạn chỉ xem được vé do chính tài khoản của mình đặt.</p>
+        <div class="flex flex-wrap justify-center gap-2 mt-4">
+          <a class="hh-btn hh-btn--primary" href="${Helpers.routeUrl("ACCOUNT_LOGIN", { next })}"><span class="material-symbols-outlined" style="font-size:20px;margin:0">login</span> Đăng nhập</a>
+          <a class="hh-btn hh-btn--soft" href="account-register.html"><span class="material-symbols-outlined" style="font-size:20px;margin:0">person_add</span> Tạo tài khoản</a>
+        </div>
+      </div>`;
+    return;
+  }
+
   form.addEventListener("submit", (e) => {
     e.preventDefault();
     const keyword = form.keyword.value.trim();
-    const ok = Validation.showFieldErrors(form, keyword ? {} : { keyword: "Vui lòng nhập mã vé, email hoặc số điện thoại" });
-    if (!ok) return;
-    history.replaceState(null, "", "?q=" + encodeURIComponent(keyword));
+        history.replaceState(null, "", "?q=" + encodeURIComponent(keyword));
     Helpers.withBusy($("lookupBtn"), () => search(keyword).catch((err) => Notify.error(err.message)));
   });
 
@@ -86,9 +106,7 @@ SiteFooter.render();
   TicketService.types().then((t) => {
     types = t;
     const q = Helpers.param("q") || Helpers.param("code");
-    if (q) {
-      form.keyword.value = q;
-      form.requestSubmit();
-    }
+    form.keyword.value = q || "";
+    form.requestSubmit();
   });
 })();

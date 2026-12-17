@@ -129,19 +129,6 @@ def get_by_id(pk):
     return t
 
 
-def lookup(code="", email="", phone=""):
-    """Tra cứu vé không cần tài khoản: theo mã vé, email hoặc số điện thoại."""
-    if code:
-        rows = tickets.filter(code=code.strip().upper())
-    elif email:
-        rows = tickets.filter(email=email.strip().lower())
-    elif phone:
-        rows = tickets.filter(phone=phone.replace(" ", ""))
-    else:
-        raise BusinessError("Nhập mã vé, email hoặc số điện thoại để tra cứu")
-    return [present(t) for t in sorted(rows, key=lambda t: -t["id"])]
-
-
 def tickets_of_customer(customer):
     rows = [t for t in tickets.all() if t.get("customer_id") == customer["id"] or t.get("email") == customer["email"]]
     return [present(t) for t in sorted(rows, key=lambda t: -t["id"])]

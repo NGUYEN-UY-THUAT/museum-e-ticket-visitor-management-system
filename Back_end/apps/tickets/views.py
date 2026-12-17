@@ -30,24 +30,15 @@ def time_slots(request):
     return Response(services.availability(p["museum_id"], p["start"], p["end"]))
 
 
-@api_view(["GET", "POST"])
+@api_view(["POST"])
 def tickets(request):
-    """GET  /api/tickets?code= | ?email= | ?phone=  — tra cứu vé (không cần tài khoản)
-    POST /api/tickets — đặt vé, trả về vé kèm mã vé và qr_url."""
-    if request.method == "GET":
-        p = request.query_params
-        rows = services.lookup(code=p.get("code", ""), email=p.get("email", ""), phone=p.get("phone", ""))
-        return Response([with_qr(request, t) for t in rows])
+    """POST /api/tickets — đặt vé, trả về vé kèm mã vé và qr_url.
+    Không còn tra cứu công khai theo email / SĐT: khách đăng nhập xem vé ở GET /api/customers/me/tickets;
+    người có mã vé (in trên vé, gửi trong email) xem ở GET /api/tickets/code/<mã>."""
     s = BookingSerializer(data=request.data)
     s.is_valid(raise_exception=True)
     t = services.book(s.validated_data, customer=getattr(request.user, "customer", None))
     return Response(with_qr(request, t), status=status.HTTP_201_CREATED)
-
-
-@api_view(["GET"])
-def ticket_detail(request, pk):
-    """GET /api/tickets/<id>"""
-    return Response(with_qr(request, services.present(services.get_by_id(pk))))
 
 
 @api_view(["GET"])

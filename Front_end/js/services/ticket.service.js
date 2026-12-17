@@ -15,8 +15,12 @@ window.TicketService = {
   },
   list: (filter = {}) => ApiService.get(STAFF_API() ? API_CONFIG.ENDPOINTS.STAFF_TICKETS : API_CONFIG.ENDPOINTS.TICKETS, filter),
   get: (id) => ApiService.get(`${API_CONFIG.ENDPOINTS.TICKETS}/${id}`),
+  /** Lấy vé theo mã (mã vé là bí mật in trên vé / gửi trong email). Không thấy -> null */
   async findByCode(code) {
-    const list = await ApiService.get(API_CONFIG.ENDPOINTS.TICKETS, { code: code.trim().toUpperCase() });
+    const c = String(code || "").trim().toUpperCase();
+    if (!c) return null;
+    if (!API_CONFIG.USE_MOCK) return ApiService.get(`${API_CONFIG.ENDPOINTS.TICKETS}/code/${encodeURIComponent(c)}`).catch(() => null);
+    const list = await ApiService.get(API_CONFIG.ENDPOINTS.TICKETS, { code: c });
     return list[0] || null;
   },
   /** Đặt vé: tính tổng tiền, sinh mã vé dùng cho QR */
@@ -92,16 +96,12 @@ window.TicketService = {
     await log("ok");
     return { ok: true, ticket, message: `Hợp lệ - ${ticket.quantity} khách` };
   },
-  /** Tra cứu vé không cần tài khoản: theo mã vé, email hoặc số điện thoại */
-  async lookup(keyword) {
-    const k = String(keyword || "").trim();
-    if (!k) return [];
-    if (/^TK/i.test(k)) {
-      const t = await this.findByCode(k);
-      return t ? [t] : [];
-    }
-    const field = k.includes("@") ? "email" : "phone";
-    return ApiService.get(API_CONFIG.ENDPOINTS.TICKETS, { [field]: field === "email" ? k.toLowerCase() : k.replace(/\s/g, "") });
+  /** Vé của khách đang đăng nhập (GET /customers/me/tickets). Tra cứu vé bắt buộc đăng nhập. */
+  async mine() {
+    if (!API_CONFIG.USE_MOCK) return ApiService.get(API_CONFIG.ENDPOINTS.CUSTOMERS + "/me/tickets");
+    const me = CustomerService.current() || {};
+    const list = await ApiService.get(API_CONFIG.ENDPOINTS.TICKETS);
+    return list.filter((t) => t.email === me.email).sort((a, b) => b.id - a.id);
   },
   /** Yêu cầu đổi giờ / hủy vé (cán bộ duyệt ở trang quản trị) */
   createRequest(data) {

@@ -48,7 +48,7 @@ SiteFooter.render();
   $("prCountPill").textContent = `${tickets.length} mã vé · ${qty} khách`;
   $("prEmail").textContent = first.email || "";
   $("prPhone").textContent = first.phone || "";
-  $("prMine").href = CustomerService.isLoggedIn() ? Helpers.routeUrl("MY_TICKETS") : Helpers.routeUrl("TICKET_LOOKUP", { code: first.code });
+  $("prMine").href = CustomerService.isLoggedIn() ? Helpers.routeUrl("MY_TICKETS") : Helpers.routeUrl("ACCOUNT_LOGIN", { next: "my-tickets.html" });
   $("prPrint").addEventListener("click", () => window.print());
 
   /* ---------- Thẻ vé: nhân bản thẻ mẫu cho từng vé ---------- */
