@@ -43,6 +43,13 @@ class BookingSerializer(ContactMixin):
         return " ".join(v.split())
 
 
+class LookupOtpSerializer(serializers.Serializer):
+    """POST /api/tickets/lookup/otp {contact} ; POST /api/tickets/lookup {contact, otp}"""
+
+    contact = serializers.CharField(max_length=150)
+    otp = serializers.CharField(max_length=10, required=False, allow_blank=True)
+
+
 class PaySerializer(serializers.Serializer):
     method = serializers.ChoiceField(choices=["online", "vnpay", "momo", "card"], required=False, default="online")
 

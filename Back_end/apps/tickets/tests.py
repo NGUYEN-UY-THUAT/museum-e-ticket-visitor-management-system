@@ -67,9 +67,39 @@ class TicketApiTests(ApiTestCase):
         self.assertEqual(r.data["status"], "paid")
 
     def test_lookup(self):
-        self.assertEqual(len(self.client.get("/api/tickets", {"email": "an@gmail.com"}).data), 2)
-        self.assertEqual(len(self.client.get("/api/tickets", {"phone": "0901 234 567"}).data), 2)
+        # chỉ biết email / SĐT thì không xem được vé (mã vé, QR)
+        self.assertEqual(self.client.get("/api/tickets", {"email": "an@gmail.com"}).status_code, 400)
+        self.assertEqual(self.client.get("/api/tickets", {"phone": "0901 234 567"}).status_code, 400)
         self.assertEqual(self.client.get("/api/tickets").status_code, 400)
+        self.assertEqual(self.client.get("/api/tickets/1").status_code, 404)
+        code = self.client.get("/api/tickets/code/TK7A1X9QZ2").data["code"]
+        self.assertEqual(len(self.client.get("/api/tickets", {"code": code}).data), 1)
+
+    @override_settings(DEBUG=True)
+    def test_lookup_with_otp(self):
+        r = self.post("/api/tickets/lookup/otp", {"contact": "0901 234 567"})
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(r.data["sent_to"], ["an***@gmail.com"])
+        self.assertEqual(self.post("/api/tickets/lookup", {"contact": "0901234567", "otp": "000000"}).status_code, 400)
+        r = self.post("/api/tickets/lookup", {"contact": "0901234567", "otp": r.data["demo_otp"]})
+        self.assertEqual(r.status_code, 200, r.data)
+        self.assertEqual(len(r.data), 2)
+        # OTP chỉ dùng 1 lần
+        self.assertEqual(self.post("/api/tickets/lookup", {"contact": "0901234567", "otp": "123456"}).status_code, 400)
+
+    @override_settings(DEBUG=True)
+    def test_lookup_otp_does_not_reveal_unknown_contact(self):
+        r = self.post("/api/tickets/lookup/otp", {"contact": "khongco@example.com"})
+        self.assertEqual(r.status_code, 200)
+        self.assertNotIn("demo_otp", r.data)
+        self.assertNotIn("sent_to", r.data)
+
+    @override_settings(DEBUG=True)
+    def test_lookup_otp_attempt_limit(self):
+        otp = self.post("/api/tickets/lookup/otp", {"contact": "an@gmail.com"}).data["demo_otp"]
+        for _ in range(5):
+            self.post("/api/tickets/lookup", {"contact": "an@gmail.com", "otp": "000000"})
+        self.assertEqual(self.post("/api/tickets/lookup", {"contact": "an@gmail.com", "otp": otp}).status_code, 400)
 
     def test_cancel_request_refund_rate(self):
         # vé TK8R9S1TU2: tham quan sau 6 ngày -> hoàn 100%

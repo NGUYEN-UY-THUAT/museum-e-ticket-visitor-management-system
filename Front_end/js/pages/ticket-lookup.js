@@ -1,5 +1,6 @@
 /* ticket-lookup.js — Tra cứu vé không cần tài khoản (pages/ticket-lookup.html)
-   Tìm theo mã vé (TK...), email hoặc số điện thoại; hiện mã QR và các thao tác tiếp theo. */
+   Tìm theo mã vé (TK...) thì hiện vé ngay. Tìm theo email / số điện thoại thì phải nhập mã OTP
+   gửi tới email đặt vé, để người khác chỉ biết số điện thoại không xem được mã vé và QR. */
 PublicNavbar.render();
 SiteFooter.render();
 
@@ -56,9 +57,8 @@ SiteFooter.render();
     });
   }
 
-  async function search(keyword) {
+  function renderList(keyword, list) {
     const results = $("results");
-    const list = await TicketService.lookup(keyword);
     $("resultCount").textContent = list.length ? list.length + " vé" : "";
     if (!list.length) {
       results.innerHTML = `
@@ -71,6 +71,43 @@ SiteFooter.render();
     }
     results.innerHTML = list.map(ticketCard).join("");
     drawQrs();
+  }
+
+  /** Bước xác minh OTP khi tra theo email / số điện thoại */
+  async function askOtp(contact) {
+    const res = await TicketService.requestLookupOtp(contact);
+    $("resultCount").textContent = "";
+    const where = res.sent_to?.length ? `Mã xác nhận đã được gửi tới <b>${res.sent_to.map(esc).join(", ")}</b>.` : esc(res.message || "");
+    $("results").innerHTML = `
+      <div class="hh-card">
+        <div class="flex items-start gap-3">
+          <span class="material-symbols-outlined text-secondary">mark_email_read</span>
+          <div class="flex-1 min-w-0">
+            <p class="font-title-md text-title-md text-primary">Xác minh để xem vé</p>
+            <p class="font-body-sm text-body-sm text-on-surface-variant mt-1">${where} Mã có hiệu lực 10 phút. Tra bằng mã vé (TK...) thì không cần bước này.</p>
+            ${res.demo_otp ? `<p class="hh-hint mt-1">Chạy thử (chưa cấu hình email): mã là <b>${esc(res.demo_otp)}</b></p>` : ""}
+            <form class="flex flex-col sm:flex-row gap-2 mt-4" id="otpForm" novalidate>
+              <input class="hh-input sm:max-w-[200px]" name="otp" inputmode="numeric" maxlength="6" placeholder="Mã 6 số" autocomplete="one-time-code" />
+              <button class="hh-btn hh-btn--primary" id="otpBtn" type="submit"><span class="material-symbols-outlined">verified_user</span> Xác nhận</button>
+              <button class="hh-btn hh-btn--ghost" id="otpResend" type="button">Gửi lại mã</button>
+            </form>
+          </div>
+        </div>
+      </div>`;
+    const f = $("otpForm");
+    f.otp.focus();
+    f.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const otp = f.otp.value.trim();
+      if (!/^\d{6}$/.test(otp)) return Notify.error("Vui lòng nhập đủ 6 số");
+      Helpers.withBusy($("otpBtn"), () => TicketService.verifyLookup(contact, otp).then((list) => renderList(contact, list)).catch((err) => Notify.error(err.message)));
+    });
+    $("otpResend").addEventListener("click", () => askOtp(contact).then(() => Notify.success("Đã gửi lại mã")).catch((err) => Notify.error(err.message)));
+  }
+
+  async function search(keyword) {
+    if (!TicketService.isTicketCode(keyword)) return askOtp(keyword);
+    renderList(keyword, await TicketService.lookup(keyword));
   }
 
   form.addEventListener("submit", (e) => {

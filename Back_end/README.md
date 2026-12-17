@@ -23,7 +23,7 @@ python manage.py runserver
 ```
 
 Mở http://127.0.0.1:8000/api/health thấy `{"status": "ok"}` là chạy được.
-Chạy kiểm thử tự động: `python manage.py test` (93 test; với `DATA_BACKEND=memory` không cần CSDL).
+Chạy kiểm thử tự động: `python manage.py test` (96 test; với `DATA_BACKEND=memory` không cần CSDL).
 
 ## Chạy với MySQL bằng XAMPP (Windows)
 

@@ -92,16 +92,27 @@ window.TicketService = {
     await log("ok");
     return { ok: true, ticket, message: `Hợp lệ - ${ticket.quantity} khách` };
   },
-  /** Tra cứu vé không cần tài khoản: theo mã vé, email hoặc số điện thoại */
+  /** Tra cứu vé không cần tài khoản. Mã vé (TK...) tra thẳng; email / SĐT phải xác minh OTP (needsOtp) */
+  isTicketCode: (k) => /^TK[A-Z0-9]{4,}$/i.test(String(k || "").trim()),
   async lookup(keyword) {
     const k = String(keyword || "").trim();
     if (!k) return [];
-    if (/^TK/i.test(k)) {
+    if (this.isTicketCode(k)) {
       const t = await this.findByCode(k);
       return t ? [t] : [];
     }
+    if (!API_CONFIG.USE_MOCK) throw new Error("Tra cứu theo email hoặc số điện thoại cần mã xác nhận");
     const field = k.includes("@") ? "email" : "phone";
     return ApiService.get(API_CONFIG.ENDPOINTS.TICKETS, { [field]: field === "email" ? k.toLowerCase() : k.replace(/\s/g, "") });
+  },
+  /** Bước 1 tra cứu bằng email / SĐT: gửi OTP tới email đã dùng khi đặt vé -> {message, sent_to?, demo_otp?} */
+  requestLookupOtp: (contact) =>
+    API_CONFIG.USE_MOCK ? Promise.resolve({ message: "Chế độ dữ liệu mẫu: nhập 000000", demo_otp: "000000" }) : ApiService.post(API_CONFIG.ENDPOINTS.TICKETS + "/lookup/otp", { contact }),
+  /** Bước 2: đúng OTP thì trả danh sách vé */
+  async verifyLookup(contact, otp) {
+    if (!API_CONFIG.USE_MOCK) return ApiService.post(API_CONFIG.ENDPOINTS.TICKETS + "/lookup", { contact, otp });
+    if (String(otp).trim() !== "000000") throw new Error("Mã xác nhận không đúng");
+    return this.lookup(contact);
   },
   /** Yêu cầu đổi giờ / hủy vé (cán bộ duyệt ở trang quản trị) */
   createRequest(data) {

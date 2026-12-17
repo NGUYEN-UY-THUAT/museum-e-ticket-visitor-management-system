@@ -7,7 +7,8 @@ from apps.core.exceptions import NotFound
 from apps.core.qr import make_qr
 
 from . import services
-from .serializers import AvailabilityQuerySerializer, BookingSerializer, PaySerializer, TicketRequestSerializer
+from .serializers import (AvailabilityQuerySerializer, BookingSerializer, LookupOtpSerializer, PaySerializer,
+                          TicketRequestSerializer)
 
 
 def with_qr(request, t):
@@ -32,7 +33,7 @@ def time_slots(request):
 
 @api_view(["GET", "POST"])
 def tickets(request):
-    """GET  /api/tickets?code= | ?email= | ?phone=  — tra cứu vé (không cần tài khoản)
+    """GET  /api/tickets?code= — tra cứu vé bằng mã (email / SĐT: dùng /api/tickets/lookup/otp + /api/tickets/lookup)
     POST /api/tickets — đặt vé, trả về vé kèm mã vé và qr_url."""
     if request.method == "GET":
         p = request.query_params
@@ -44,10 +45,21 @@ def tickets(request):
     return Response(with_qr(request, t), status=status.HTTP_201_CREATED)
 
 
-@api_view(["GET"])
-def ticket_detail(request, pk):
-    """GET /api/tickets/<id>"""
-    return Response(with_qr(request, services.present(services.get_by_id(pk))))
+@api_view(["POST"])
+def lookup_otp(request):
+    """POST /api/tickets/lookup/otp {contact: email hoặc SĐT} — gửi OTP tới email đặt vé"""
+    s = LookupOtpSerializer(data=request.data)
+    s.is_valid(raise_exception=True)
+    return Response(services.request_lookup_otp(s.validated_data["contact"]))
+
+
+@api_view(["POST"])
+def lookup_verify(request):
+    """POST /api/tickets/lookup {contact, otp} — đúng OTP thì trả danh sách vé"""
+    s = LookupOtpSerializer(data=request.data)
+    s.is_valid(raise_exception=True)
+    rows = services.verify_lookup(s.validated_data["contact"], s.validated_data.get("otp", ""))
+    return Response([with_qr(request, t) for t in rows])
 
 
 @api_view(["GET"])
