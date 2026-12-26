@@ -1,0 +1,5 @@
+# Cai tren Render (va host Linux khac): Django + PyMySQL (khong can bien dich) + gunicorn
+-r requirements.txt
+PyMySQL>=1.1                # driver MySQL thuan Python, backend tu dung khi khong co mysqlclient
+gunicorn>=23.0              # may chu web cho Django tren Linux
+certifi>=2024.2          # bo chung chi CA de ket noi TLS toi TiDB Cloud (DB_SSL=1)

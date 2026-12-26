@@ -44,6 +44,11 @@ if not SECRET_KEY:
 
     SECRET_KEY = get_random_secret_key()
 ALLOWED_HOSTS = env_list("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1,testserver")
+# Render tự đặt biến RENDER_EXTERNAL_HOSTNAME (vd. museum-api.onrender.com): cho phép luôn tên miền này
+if env("RENDER_EXTERNAL_HOSTNAME"):
+    ALLOWED_HOSTS.append(env("RENDER_EXTERNAL_HOSTNAME"))
+# Chạy sau proxy HTTPS của Render: tin header X-Forwarded-Proto để Django biết request là https
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
 INSTALLED_APPS = [
     # contenttypes + auth: cần cho simplejwt (bảng tài khoản của dự án là customers và users, không dùng auth_user)
@@ -100,10 +105,25 @@ if DATA_BACKEND == "mysql":
             "HOST": env("DB_HOST", "127.0.0.1"),
             "PORT": env("DB_PORT", "3306"),
             "OPTIONS": {"charset": "utf8mb4", "init_command": "SET sql_mode='STRICT_TRANS_TABLES'"},
+            # Giữ kết nối 60 giây và kiểm tra trước khi dùng lại (CSDL trên cloud hay tự cắt kết nối rảnh)
+            "CONN_MAX_AGE": int(env("DB_CONN_MAX_AGE", "0")),
+            "CONN_HEALTH_CHECKS": True,
             "TEST": {"NAME": env("DB_TEST_NAME", "test_" + env("DB_NAME", "museum_db")),
                      "CHARSET": "utf8mb4", "COLLATION": "utf8mb4_unicode_ci"},
         }
     }
+    # Kết nối mã hóa TLS, bắt buộc với CSDL trên cloud (TiDB Cloud, Aiven...). DB_SSL=1 để bật.
+    # DB_SSL_CA: đường dẫn file chứng chỉ CA; để trống thì dùng bộ CA công cộng của certifi (đủ cho TiDB Cloud).
+    if env_bool("DB_SSL"):
+        _ca = env("DB_SSL_CA")
+        if not _ca:
+            try:
+                import certifi
+
+                _ca = certifi.where()
+            except ImportError:
+                _ca = "/etc/ssl/certs/ca-certificates.crt"  # bộ CA của Ubuntu / Debian
+        DATABASES["default"]["OPTIONS"]["ssl"] = {"ca": _ca}
 elif DATA_BACKEND == "memory":
     DATABASES = {}  # dữ liệu trong RAM, không dùng cơ sở dữ liệu
 else:

@@ -61,6 +61,10 @@ Lưu ý:
 - **Chạy test với MySQL:** `python manage.py test` sẽ tự tạo CSDL tạm `test_museum_db` rồi xóa khi xong (tài khoản cần quyền CREATE DATABASE, `root` của XAMPP có sẵn). Đặt `DATA_BACKEND=memory` thì test chạy không cần CSDL.
 - **Sửa model** (thêm cột / bảng): sửa `apps/<app>/models.py` → `python manage.py makemigrations` → `python manage.py migrate`, rồi commit cả file trong `migrations/`.
 
+## Đưa lên mạng (Render + TiDB Cloud, miễn phí)
+
+Xem [DEPLOY.md](DEPLOY.md): hướng dẫn từng bước tạo CSDL trên TiDB Cloud, Web Service trên Render và trỏ frontend tới backend.
+
 ## Cơ sở dữ liệu
 
 Các bảng (tên bảng trùng tên dùng trong `Repository("...")` và ERD `uml/src/12_erd.puml`):
