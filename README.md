@@ -2,7 +2,15 @@
 
 Phần mềm web quản lý khách tham quan, vé điện tử và sự kiện của bảo tàng: đặt vé, phát hành vé QR, kiểm soát lượt vào, đăng ký tham dự sự kiện, quản lý đoàn khách và khảo sát mức độ hài lòng.
 
-> **Trạng thái:** frontend đã hoàn thành và đang chạy bằng dữ liệu mẫu (lưu trong `localStorage` của trình duyệt). Backend REST và cơ sở dữ liệu MySQL chưa được xây dựng.
+## Bản chạy online
+
+| Thành phần | Địa chỉ | Nơi chạy |
+|---|---|---|
+| Trang web (frontend) | [vnmuseum.site.je](http://vnmuseum.site.je) | InfinityFree |
+| Backend API (Django) | [museum-e-ticket-visitor-management-system.onrender.com/api](https://museum-e-ticket-visitor-management-system.onrender.com/api/health) | Render (gói miễn phí) |
+| Cơ sở dữ liệu | TiDB Cloud Starter (tương thích MySQL) | TiDB Cloud |
+
+> Backend dùng gói miễn phí của Render nên sẽ "ngủ" sau 15 phút không có truy cập; lần mở đầu tiên có thể phải chờ khoảng 1 phút. Kiểm tra backend tại `/api/health`. Hướng dẫn deploy chi tiết: [`Back_end/DEPLOY.md`](Back_end/DEPLOY.md).
 
 ## Chức năng
 
